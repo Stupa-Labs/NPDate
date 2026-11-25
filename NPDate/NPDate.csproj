@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<RootNamespace>StupaLabs.Utility.NPDate</RootNamespace>
+		<AssemblyName>StupaLabs.Utility.NPDate</AssemblyName>
+		
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+		<PackageId>StupaLabs.Utility.NPDate</PackageId>
+		<Version>0.1.0-alpha.1</Version>
+		<Authors>diwacreation3</Authors>
+		<Description>High-precision Bikram Sambat + astronomical calendar library for .NET.</Description>
+		<PackageTags>nepali;bikram-sambat;bs;astronomy;julian-day;calendar</PackageTags>
+	</PropertyGroup>
+
+</Project>

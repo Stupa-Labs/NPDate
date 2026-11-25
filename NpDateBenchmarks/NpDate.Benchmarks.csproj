@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<Configuration>Release</Configuration>
+		<Optimize>true</Optimize>
+		<!-- BenchmarkDotNet needs these to be set so Tier-1 JIT kicks in -->
+		<TieredCompilation>true</TieredCompilation>
+		<TieredPGO>true</TieredPGO>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+	</ItemGroup>
+
+	<ItemGroup>
+		
+		<ProjectReference Include="..\NPDate\NPDate.csproj" />
+	</ItemGroup>
+
+</Project>
