@@ -397,6 +397,14 @@ public class NepaliDateTimeTests
         => Assert.Equal("2082-04-09", new NepaliDateTime(2082, 4, 9).ToString());
 
     [Fact]
+    public void ToString_DefaultFormat_IsDateOnly()
+    {
+        var dt = new NepaliDateTime(2083, 8, 13, 14, 35, 22);
+        Assert.Equal("2083-08-13", dt.ToString());
+        Assert.Equal("2083-08-13 14:35:22", dt.ToString("yyyy-MM-dd HH:mm:ss"));
+    }
+
+    [Fact]
     public void Now_HasTimeOfDay()
     {
         var now = NepaliDateTime.Now;

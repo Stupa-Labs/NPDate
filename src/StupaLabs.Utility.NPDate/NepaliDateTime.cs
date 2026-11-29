@@ -258,6 +258,8 @@ public readonly struct NepaliDateTime
     // ── formatting (basic; full token support lands in Step 8) ─
     public override string ToString()
         => ToString(NepaliDateTimeFormatter.DefaultFormat, null);
+    // TODO (v0.2.0): consider default "yyyy-MM-dd HH:mm:ss" to match DateTime.
+    // Deferred to preserve backward compatibility with v0.1.0-alpha.
 
     public string ToString(string? format)
         => ToString(format, null);
