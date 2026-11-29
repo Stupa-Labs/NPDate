@@ -1,5 +1,6 @@
 ﻿using StupaLabs.Utility.NPDate;
 using Xunit;
+using StupaLabs.Utility.NPDate.Localization;
 
 namespace StupaLabs.Utility.NPDate.Tests.Localization;
 
@@ -180,6 +181,18 @@ public class NepaliDateTimeFormatterTests
         Span<char> buf = stackalloc char[3];
         Assert.False(Dt.TryFormat(buf, out _, "yyyy"));
     }
+
+    [Fact]
+    public void Negative_Value_Returns_False()
+    {
+        Span<char> buffer = stackalloc char[16];
+        int position = 0;
+        var method = typeof(NepaliDateTimeFormatter).GetMethod("TryWriteInt", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var writer = (IntegerWriter)method.CreateDelegate(typeof(IntegerWriter));
+        Assert.False(writer(buffer, ref position, -1, 1, false));
+    }
+
+    private delegate bool IntegerWriter(Span<char> destination, ref int position, int value, int digits, bool devanagari);
     // Warmup: 100,000 iterations is enough to trigger every JIT tier-up stage,
     // including TieredPGO recompilation. With AggressiveOptimization on TryFormat,
     // this becomes 0 iterations needed, but we keep it generous to prove stability.

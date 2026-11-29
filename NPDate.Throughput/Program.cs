@@ -7,7 +7,7 @@ using System.Diagnostics;
 //  Pre-build a ~6200-day working set spanning BS 2083 → 2099
 //  (17 years, entirely in L2/L3 cache)
 // ─────────────────────────────────────────────────────────────
-bool throughput = true;
+bool throughput = false;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 if (throughput)
@@ -168,8 +168,8 @@ Console.WriteLine("Time debug");
 Console.WriteLine("---------------");
 
 Console.WriteLine(today.TimeOfDay);
-Console.WriteLine(NepaliDateTime.Now);
-Console.WriteLine(NepaliDateTime.LocalNow);
+Console.WriteLine(NepaliDateTime.NowInNepal);
+Console.WriteLine(NepaliDateTime.NowSystemLocal);
 
 Console.WriteLine("---------------");
 
@@ -191,4 +191,5 @@ Console.WriteLine($"Tropical longitude: {tropical:F6}°");
 Console.WriteLine($"Lahiri ayanamsa:    {ayanamsa:F6}°");
 Console.WriteLine($"Published (NPT):    2026-11-17 01:26:00  (01:11 IST + 15 min)");
 Console.WriteLine($"Error:              {(nepalTime - new DateTime(2026, 11, 17, 1, 26, 0)).TotalMinutes:F1} minutes");
+
 

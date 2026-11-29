@@ -14,6 +14,7 @@ namespace StupaLabs.Utility.NPDate.Localization;
 /// <item><c>dddd</c> — full weekday; <c>ddd</c> — abbreviated; <c>dd</c> — 2-digit; <c>d</c> — 1-digit</item>
 /// <item><c>HH</c>/<c>H</c> — 24-hour; <c>hh</c>/<c>h</c> — 12-hour</item>
 /// <item><c>mm</c>/<c>m</c> — minute; <c>ss</c>/<c>s</c> — second; <c>tt</c> — AM/PM</item>
+/// <item><c>f</c> through <c>fffffff</c> — fractional second digits</item>
 /// <item><c>N</c> — flag: switches everything to Devanagari + Nepali names (not output)</item>
 /// <item><c>\c</c> — literal character <c>c</c></item>
 /// </list>
@@ -116,6 +117,17 @@ public static class NepaliDateTimeFormatter
                 case 's':
                     if (rest.StartsWith("ss")) { if (!TryWriteInt(dst, ref pos, dt.Second, 2, devanagari)) goto fail; fi += 2; }
                     else { if (!TryWriteInt(dst, ref pos, dt.Second, 1, devanagari)) goto fail; fi += 1; }
+                    break;
+
+                case 'f':
+                    {
+                        int digits = 1;
+                        while (digits < 7 && digits < rest.Length && rest[digits] == 'f') digits++;
+                        long fraction = dt.TimeOfDay.Ticks % TimeSpan.TicksPerSecond;
+                        for (int i = digits; i < 7; i++) fraction /= 10;
+                        if (!TryWriteInt(dst, ref pos, (int)fraction, digits, devanagari)) goto fail;
+                        fi += digits;
+                    }
                     break;
 
                 case 't':

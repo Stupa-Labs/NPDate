@@ -170,13 +170,12 @@ public readonly struct JulianDay : IEquatable<JulianDay>, IComparable<JulianDay>
         int second = (int)Math.Floor(rem);
         int ms = (int)Math.Round((rem - second) * 1000.0);
 
-        if (ms >= 1000) { ms -= 1000; second += 1; }
+        if (ms >= 1000)   { ms -= 1000; second += 1; }
         if (second >= 60) { second -= 60; minute += 1; }
         if (minute >= 60) { minute -= 60; hour += 1; }
-        if (hour >= 24) { hour -= 24; integerDay += 1; }   // new
-        if (hour < 0) { hour += 24; integerDay -= 1; }   // new
+        if (hour >= 24)   { hour -= 24; integerDay += 1; }
+        if (hour < 0)     { hour += 24; integerDay -= 1; }
 
-        // DateTime ctor tolerates day=0 or day=32 (rolls month/year) — no extra work needed
         return new DateTime(year, month, integerDay, hour, minute, second, ms,
                             DateTimeKind.Unspecified);
     }

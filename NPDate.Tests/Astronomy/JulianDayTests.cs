@@ -149,4 +149,18 @@ public class JulianDayTests
         var input = new DateTime(1500, 6, 15, 9, 12, 30, DateTimeKind.Unspecified);
         Assert.Equal(input, JulianDay.FromDateTime(input).ToDateTime());
     }
+
+    [Fact]
+    public void ToDateTime_MidnightBoundary_DoesNotThrow()
+    {
+        var random = new Random(7319);
+        for (int i = 0; i < 100; i++)
+        {
+            var date = new DateOnly(random.Next(2, 9998), random.Next(1, 13), 1).AddDays(random.Next(0, 27));
+            double midnight = JulianDay.FromDateOnly(date).Value;
+            _ = new JulianDay(midnight - 1e-6).ToDateTime();
+            _ = new JulianDay(midnight).ToDateTime();
+            _ = new JulianDay(midnight + 1e-6).ToDateTime();
+        }
+    }
 }

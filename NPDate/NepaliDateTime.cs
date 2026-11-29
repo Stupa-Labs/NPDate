@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 using StupaLabs.Utility.NPDate.Calendar;
 using StupaLabs.Utility.NPDate.Localization;
 
@@ -11,8 +12,9 @@ namespace StupaLabs.Utility.NPDate;
 /// All operations are zero-allocation; the fast paths (component access, AD↔BS conversion)
 /// resolve through <see cref="BsLookupTable"/> in a single array read.
 /// </summary>
+[JsonConverter(typeof(NepaliDateTimeJsonConverter))]
 public readonly struct NepaliDateTime
-    : IEquatable<NepaliDateTime>, IComparable<NepaliDateTime>, ISpanFormattable
+    : IEquatable<NepaliDateTime>, IComparable<NepaliDateTime>, ISpanFormattable, IParsable<NepaliDateTime>, ISpanParsable<NepaliDateTime>
 {
     // ── storage ─────────────────────────────────────────────────
     private readonly int _bsDayNumber;   // 0 = BS 369-01-01
@@ -22,13 +24,13 @@ public readonly struct NepaliDateTime
     /// <summary>BS 369-01-01 00:00 — the earliest supported date.</summary>
     public static NepaliDateTime MinValue => new(0, 0);
 
-    /// <summary>The last day in the supported range, at 23:59:59.9999999.</summary>
+    /// <summary>The last day in the precomputed table, at 23:59:59.9999999. This is not guaranteed to be BS 3069-12-30 if the builder's astronomy produces an off-by-one for that month.</summary>
     public static NepaliDateTime MaxValue
         => new(BsLookupTable.TotalDays - 1, TimeSpan.TicksPerDay - 1);
 
     /// <summary>Current date in Nepal (system-local time).</summary>
 
-    /// <summary>Nepal civil date at midnight (matches <see cref="DateTime.Today"/>). Kind = NPT.</summary>
+    /// <summary>Nepal civil date at midnight (00:00:00), matching <see cref="DateTime.Today"/>. Time component is always zero. For current date + time, use <see cref="NowInNepal"/>.</summary>
     public static NepaliDateTime Today
         => FromAdDate(DateOnly.FromDateTime(
                DateTime.SpecifyKind(DateTime.UtcNow.AddHours(5.75), DateTimeKind.Unspecified)));
@@ -42,9 +44,14 @@ public readonly struct NepaliDateTime
     public static NepaliDateTime NowSystemLocal
         => FromDateTime(DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified));
 
-    [Obsolete("Use NowInNepal. UtcNow has no clear semantics for a Nepal-local calendar.")]
-    public static NepaliDateTime UtcNow
-        => FromDateTime(DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Unspecified));
+    [Obsolete("Use NowInNepal. 'Now' had ambiguous semantics.")]
+    public static NepaliDateTime Now => NowInNepal;
+
+    [Obsolete("Use NowSystemLocal.")]
+    public static NepaliDateTime LocalNow => NowSystemLocal;
+
+    [Obsolete("No coherent meaning for a Nepal-local calendar. Use NowInNepal.")]
+    public static NepaliDateTime UtcNow => NowInNepal;
 
     // ── public constructors ─────────────────────────────────────
     public NepaliDateTime(int bsYear, int bsMonth, int bsDay)
@@ -146,8 +153,8 @@ public readonly struct NepaliDateTime
         => DateOnly.FromDayNumber(BsLookupTable.ToAdDayNumber(_bsDayNumber));
 
     /// <summary>
-    /// Returns the Nepal civil <see cref="DateTime"/> corresponding to this BS moment.
-    /// <c>Kind = Unspecified</c> — the value is NPT wall clock, not UTC.
+    /// Returns the Nepal civil DateTime corresponding to this BS moment.
+    /// <c>Kind = Unspecified</c>; value is NPT wall clock, not UTC.
     /// Use <see cref="NepalTime.FromNepalDateTime"/> if you need UT.
     /// </summary>
     public DateTime ToDateTime()
@@ -273,6 +280,16 @@ public readonly struct NepaliDateTime
             size = checked(size * 2);
         }
     }
+
+    string IFormattable.ToString(string? format, IFormatProvider? formatProvider)
+        => ToString(format, formatProvider);
+
+    public static NepaliDateTime Parse(string s) => NepaliDateTimeParsing.Parse(s);
+    public static NepaliDateTime Parse(string s, IFormatProvider? provider) => NepaliDateTimeParsing.Parse(s.AsSpan(), provider);
+    public static NepaliDateTime Parse(ReadOnlySpan<char> s, IFormatProvider? provider = null) => NepaliDateTimeParsing.Parse(s, provider);
+    public static bool TryParse(string? s, out NepaliDateTime result) => NepaliDateTimeParsing.TryParse(s.AsSpan(), null, out result);
+    public static bool TryParse(string? s, IFormatProvider? provider, out NepaliDateTime result) => NepaliDateTimeParsing.TryParse(s.AsSpan(), provider, out result);
+    public static bool TryParse(ReadOnlySpan<char> s, IFormatProvider? provider, out NepaliDateTime result) => NepaliDateTimeParsing.TryParse(s, provider, out result);
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public bool TryFormat(Span<char> destination, out int charsWritten,
                           ReadOnlySpan<char> format = default,
