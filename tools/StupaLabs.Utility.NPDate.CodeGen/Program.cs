@@ -1,63 +1,124 @@
+using System.Globalization;
 using System.IO;
 using System.Text;
 using StupaLabs.Utility.NPDate.Calendar;
 
 bool verify = args.Contains("--verify", StringComparer.Ordinal);
-var values = new int[BsLookupTable.TotalBsYears * 12 + 1];
+const int ModernMinYear = 2000;
+const int ModernMaxYear = 2099;
+var libraryRoot = Path.Combine("src", "StupaLabs.Utility.NPDate", "Calendar", "Generated");
+var modern = new int[(ModernMaxYear - ModernMinYear + 1) * 12 + 1];
+var astronomical = new int[BsLookupTable.TotalBsYears * 12 + 1];
+
 for (int year = BsLookupTable.MinBsYear; year <= BsLookupTable.MaxBsYear; year++)
 {
     var starts = BsMonthBuilder.ComputeMonthStarts(year);
-    int offset = (year - BsLookupTable.MinBsYear) * 12;
-    for (int month = 0; month < 12; month++) values[offset + month] = starts[month].DayNumber;
-    values[offset + 12] = starts[12].DayNumber;
-}
-var libraryRoot = Path.Combine("src", "StupaLabs.Utility.NPDate");
-var binaryPath = Path.Combine(libraryRoot, "Calendar", "bs-month-starts.bin");
-using var binaryStream = new MemoryStream();
-using (var writer = new BinaryWriter(binaryStream, Encoding.UTF8, leaveOpen: true))
-    foreach (int value in values) writer.Write(value);
-byte[] binaryData = binaryStream.ToArray();
+    int historicalOffset = (year - BsLookupTable.MinBsYear) * 12;
+    for (int month = 0; month < 12; month++)
+    {
+        int dayNumber = starts[month].DayNumber;
+        astronomical[historicalOffset + month] = dayNumber;
+        if (year >= ModernMinYear && year <= ModernMaxYear)
+        {
+            int modernOffset = (year - ModernMinYear) * 12 + month;
+            modern[modernOffset] = dayNumber;
+        }
+    }
 
-var modern = new List<int>(101 * 12);
-for (int year = 2000; year <= 2099; year++)
-{
-    var starts = BsMonthBuilder.ComputeMonthStarts(year);
-    for (int month = 0; month < 12; month++) modern.Add(starts[month].DayNumber);
+    astronomical[historicalOffset + 12] = starts[12].DayNumber;
 }
-modern.Add(BsMonthBuilder.ComputeMonthStarts(2099)[12].DayNumber);
 
-var source = new StringBuilder();
-source.AppendLine("namespace StupaLabs.Utility.NPDate.Calendar;");
-source.AppendLine();
-source.AppendLine("/// <summary>Generated Gregorian day-number boundaries for the modern BS month table.</summary>");
-source.AppendLine("internal static class GeneratedTable");
-source.AppendLine("{");
-source.AppendLine("    // Generated from BsMonthBuilder; BS 2050 overrides are annotated below and sourced from Hamro Patro.");
-source.AppendLine("    internal static readonly int[] Data =");
-source.AppendLine("    {");
-for (int i = 0; i < modern.Count; i++)
-{
-    int year = 2000 + i / 12;
-    int month = i % 12 + 1;
-    if (year == 2050 && month == 1) source.AppendLine("        // Hamro Patro verified override: https://www.hamropatro.com/en/calendar/2050/1");
-    if (year == 2050 && month == 2) source.AppendLine("        // Hamro Patro verified override: https://www.hamropatro.com/en/calendar/2050/2");
-    if (year == 2050 && month == 12) source.AppendLine("        // Hamro Patro verified override: https://www.hamropatro.com/en/calendar/2050/12");
-    source.AppendLine($"        {modern[i]},");
-}
-source.AppendLine("    };");
-source.AppendLine("}");
-var sourcePath = Path.Combine(libraryRoot, "Calendar", "GeneratedTable.cs");
+modern[^1] = BsMonthBuilder.ComputeMonthStarts(ModernMaxYear)[12].DayNumber;
+string modernSource = GenerateModernSource(modern);
+string astronomicalSource = GenerateAstronomicalSource(astronomical);
+var modernPath = Path.Combine(libraryRoot, "PrecalculatedMonthStarts.Data.cs");
+var astronomicalPath = Path.Combine(libraryRoot, "AstronomicalMonthStarts.Data.cs");
+
 if (verify)
 {
-    if (!File.Exists(binaryPath) || !File.ReadAllBytes(binaryPath).AsSpan().SequenceEqual(binaryData))
-        throw new InvalidOperationException($"Generated month boundary resource is stale: {binaryPath}");
-    if (!File.Exists(sourcePath) || File.ReadAllText(sourcePath) != source.ToString())
-        throw new InvalidOperationException($"Generated modern month table is stale: {sourcePath}");
-    Console.WriteLine($"Verified {values.Length} binary and {modern.Count} modern boundaries.");
+    Verify(modernPath, modernSource);
+    Verify(astronomicalPath, astronomicalSource);
+    Console.WriteLine($"Verified {modern.Length} modern and {astronomical.Length} astronomical boundaries.");
 }
 else
 {
-    File.WriteAllBytes(binaryPath, binaryData);
-    File.WriteAllText(sourcePath, source.ToString(), new UTF8Encoding(false));
-    Console.WriteLine($"Wrote {values.Length} binary and {modern.Count} modern boundaries.");
+    Directory.CreateDirectory(libraryRoot);
+    File.WriteAllText(modernPath, modernSource, new UTF8Encoding(false));
+    File.WriteAllText(astronomicalPath, astronomicalSource, new UTF8Encoding(false));
+    Console.WriteLine($"Wrote {modern.Length} modern and {astronomical.Length} astronomical boundaries.");
+}
+
+static void Verify(string path, string expected)
+{
+    if (!File.Exists(path) || File.ReadAllText(path) != expected)
+        throw new InvalidOperationException($"Generated calendar source is missing or stale: {path}");
+}
+
+static string GenerateModernSource(int[] data)
+{
+    var source = new StringBuilder(data.Length * 8);
+    source.AppendLine("// <auto-generated>");
+    source.AppendLine("// This file is generated by tools/StupaLabs.Utility.NPDate.CodeGen.");
+    source.AppendLine("// DO NOT EDIT BY HAND. Re-run codegen to regenerate.");
+    source.AppendLine("// Source: BS 2000-2099 calendar-builder boundaries; selected Baishakh 1 anchors are spot-checked.");
+    source.AppendLine("// Layout: Data[(bsYear - 2000) * 12 + (bsMonth - 1)] = AD day number; final entry is the 2100 sentinel.");
+    source.AppendLine("// </auto-generated>");
+    source.AppendLine("namespace StupaLabs.Utility.NPDate.Calendar;");
+    source.AppendLine();
+    source.AppendLine("internal static partial class PrecalculatedMonthStarts");
+    source.AppendLine("{");
+    source.AppendLine("    private static int[] LoadData() => new int[]");
+    source.AppendLine("    {");
+
+    for (int year = ModernMinYear; year <= ModernMaxYear; year++)
+    {
+        source.AppendLine($"        // BS {year}");
+        int offset = (year - ModernMinYear) * 12;
+        for (int month = 0; month < 12; month++)
+        {
+            if (year == 2050 && month == 0) source.AppendLine("        // Hamro Patro spot check: https://www.hamropatro.com/en/calendar/2050/1");
+            if (year == 2050 && month == 1) source.AppendLine("        // Hamro Patro spot check: https://www.hamropatro.com/en/calendar/2050/2");
+            if (year == 2050 && month == 11) source.AppendLine("        // Hamro Patro spot check: https://www.hamropatro.com/en/calendar/2050/12");
+            source.Append("        ").Append(data[offset + month].ToString(CultureInfo.InvariantCulture)).AppendLine(",");
+        }
+    }
+
+    source.AppendLine("        // Sentinel: Baishakh 1, 2100");
+    source.Append("        ").Append(data[^1].ToString(CultureInfo.InvariantCulture)).AppendLine();
+    source.AppendLine("    };");
+    source.AppendLine("}");
+    return source.ToString();
+}
+
+static string GenerateAstronomicalSource(int[] data)
+{
+    var source = new StringBuilder(data.Length * 8);
+    source.AppendLine("// <auto-generated>");
+    source.AppendLine("// This file is generated by tools/StupaLabs.Utility.NPDate.CodeGen.");
+    source.AppendLine("// DO NOT EDIT BY HAND. Re-run codegen to regenerate.");
+    source.AppendLine("// Source: calendar-builder boundaries for the full BS 369-3069 supported range.");
+    source.AppendLine("// Layout: Data[(bsYear - 369) * 12 + (bsMonth - 1)] = AD day number; final entry is the 3070 sentinel.");
+    source.AppendLine("// </auto-generated>");
+    source.AppendLine("namespace StupaLabs.Utility.NPDate.Calendar;");
+    source.AppendLine();
+    source.AppendLine("internal static class AstronomicalMonthStarts");
+    source.AppendLine("{");
+    source.AppendLine("    internal static readonly int[] Data = LoadData();");
+    source.AppendLine();
+    source.AppendLine("    private static int[] LoadData() => new int[]");
+    source.AppendLine("    {");
+
+    for (int year = BsLookupTable.MinBsYear; year <= BsLookupTable.MaxBsYear; year++)
+    {
+        source.AppendLine($"        // BS {year}");
+        int offset = (year - BsLookupTable.MinBsYear) * 12;
+        for (int month = 0; month < 12; month++)
+            source.Append("        ").Append(data[offset + month].ToString(CultureInfo.InvariantCulture)).AppendLine(",");
+    }
+
+    source.AppendLine("        // Sentinel: Baishakh 1, 3070");
+    source.Append("        ").Append(data[^1].ToString(CultureInfo.InvariantCulture)).AppendLine();
+    source.AppendLine("    };");
+    source.AppendLine("}");
+    return source.ToString();
 }

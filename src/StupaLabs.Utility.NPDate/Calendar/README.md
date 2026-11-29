@@ -1,7 +1,20 @@
-# Embedded BS month boundaries
+# Generated BS month boundaries
 
-`bs-month-starts.bin` stores 32,413 little-endian `Int32` Gregorian `DateOnly.DayNumber` values: one opening boundary for each month from BS 369-01 through BS 3069-12, plus the final exclusive boundary. The table is generated from the project's current `BsMonthBuilder` convention and embedded as a resource. Runtime initialization expands these boundaries into the packed day lookup table without solving astronomical crossings.
+The calendar boundary data is checked in as readable C# source under `Generated/`; the package contains no opaque calendar data file.
 
-`GeneratedTable.cs` contains the 1,201 boundaries for BS 2000–2099. `BsMonthBuilder` uses this table for that range and falls back to astronomical computation elsewhere. It includes cited Hamro Patro overrides for BS 2050 Baishakh, Jestha, and Chaitra; see `PrecalculatedMonthStartsTests` for the corresponding checks. The rest of the modern boundaries are generated from the current calendar builder and have not all been independently checked against an almanac. See [`docs/accuracy.md`](../../docs/accuracy.md) for the scope of the accuracy statement.
+- `PrecalculatedMonthStarts.Data.cs` contains 1,201 month boundaries for BS 2000–2099, including the Baishakh 1, 2100 sentinel.
+- `AstronomicalMonthStarts.Data.cs` contains 32,413 boundaries covering BS 369–3069, including the exclusive final boundary for the full lookup table.
 
-To regenerate both the embedded full-range resource and modern C# table from the repository root, run `dotnet run -c Release --project tools/StupaLabs.Utility.NPDate.CodeGen/NPDate.CodeGen.csproj`. Regeneration uses current astronomy rules and current checked overrides, so changes to those rules require reviewing the resulting table and calendar fixtures.
+Each year is labeled in the generated files. The modern table includes notes for the cited BS 2050 Hamro Patro spot checks. Those checks do not establish that every modern month boundary has been independently verified; see [`docs/accuracy.md`](../../../docs/accuracy.md).
+
+Regenerate both files from the repository root with:
+
+```powershell
+dotnet run -c Release --project tools/StupaLabs.Utility.NPDate.CodeGen/NPDate.CodeGen.csproj
+```
+
+Verify that checked-in generated source matches the current builder with:
+
+```powershell
+dotnet run -c Release --project tools/StupaLabs.Utility.NPDate.CodeGen/NPDate.CodeGen.csproj -- --verify
+```

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.IO;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace StupaLabs.Utility.NPDate.Calendar;
@@ -11,7 +9,7 @@ namespace StupaLabs.Utility.NPDate.Calendar;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Loaded once at type initialization from an embedded month-boundary table. After construction, <see cref="GetYearMonthDay"/> is a single
+    /// Loaded once at type initialization from generated C# month-boundary data. After construction, <see cref="GetYearMonthDay"/> is a single
 /// <see cref="uint"/> array read plus three bitwise operations — suitable for the
 /// 2–3 ns target of the calendar's hot path.
 /// </para>
@@ -149,17 +147,7 @@ public static class BsLookupTable
 
     static BsLookupTable()
     {
-        const int boundaryCount = TotalBsYears * 12 + 1;
-        var boundaries = new int[boundaryCount];
-        using (Stream stream = typeof(BsLookupTable).GetTypeInfo().Assembly
-            .GetManifestResourceStream("StupaLabs.Utility.NPDate.Calendar.bs-month-starts.bin")
-            ?? throw new InvalidOperationException("Embedded BS month-boundary table is missing."))
-        using (var reader = new BinaryReader(stream))
-        {
-            for (int i = 0; i < boundaries.Length; i++) boundaries[i] = reader.ReadInt32();
-            if (stream.Position != stream.Length)
-                throw new InvalidDataException("Embedded BS month-boundary table has an unexpected length.");
-        }
+        int[] boundaries = AstronomicalMonthStarts.Data;
 
         int tableStartAdDayNumber = boundaries[0];
         int tableLengthDays = boundaries[^1] - tableStartAdDayNumber;

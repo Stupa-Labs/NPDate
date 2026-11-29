@@ -11,7 +11,7 @@ These are algorithm-level estimates, not independent validation of every calenda
 
 ## BS 2000–2099 precalculated table
 
-`PrecalculatedMonthStarts` is the runtime source of truth for BS 2000–2099. Its generated values come from the calendar builder; externally checked corrections are annotated in `GeneratedTable.cs`.
+`PrecalculatedMonthStarts` is the runtime source of truth for BS 2000–2099. Its generated values come from the calendar builder; cited spot checks are annotated in `Calendar/Generated/PrecalculatedMonthStarts.Data.cs`.
 
 | BS year | Baishakh 1 (AD) | Verified against |
 |---:|---|---|
