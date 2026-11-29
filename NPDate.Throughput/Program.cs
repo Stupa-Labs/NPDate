@@ -192,4 +192,6 @@ Console.WriteLine($"Lahiri ayanamsa:    {ayanamsa:F6}°");
 Console.WriteLine($"Published (NPT):    2026-11-17 01:26:00  (01:11 IST + 15 min)");
 Console.WriteLine($"Error:              {(nepalTime - new DateTime(2026, 11, 17, 1, 26, 0)).TotalMinutes:F1} minutes");
 
+SolarAccuracyDiagnostic.CheckSolarAccuracy();
+
 

@@ -102,6 +102,12 @@ public class SolarCalculatorTests
         Assert.Equal(0.0, SolarCalculator.JulianCenturies(JulianDay.J2000));
     }
 
+    [Fact, Trait("Category", "Regression")]
+    public void Meeus_Example_25a_J2000_TrueLongitude()
+    {
+        AssertNear(280.3825, SolarCalculator.TrueLongitude(new JulianDay(2451545.0)), 0.001, "J2000 true longitude");
+    }
+
     // ─────────────────────────────────────────────────────────────
     //  Physical sanity across a full year
     // ─────────────────────────────────────────────────────────────
