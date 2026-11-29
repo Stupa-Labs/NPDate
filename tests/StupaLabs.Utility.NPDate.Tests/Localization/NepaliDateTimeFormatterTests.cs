@@ -201,10 +201,10 @@ public class NepaliDateTimeFormatterTests
         for (int i = 0; i < 100_000; i++)
             dt.TryFormat(buf, out _, fmt);
 
-        long before = GC.GetTotalAllocatedBytes(precise: true);
+        long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < iterations; i++)
             dt.TryFormat(buf, out _, fmt);
-        long after = GC.GetTotalAllocatedBytes(precise: true);
+        long after = GC.GetAllocatedBytesForCurrentThread();
         return after - before;
     }
 

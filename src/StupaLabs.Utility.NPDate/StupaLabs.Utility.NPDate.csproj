@@ -10,13 +10,26 @@
 		<LangVersion>latest</LangVersion>
 		<PackageId>StupaLabs.Utility.NPDate</PackageId>
 		<Version>0.1.0-alpha.1</Version>
-		<Authors>diwacreation3</Authors>
-		<Description>High-precision Bikram Sambat + astronomical calendar library for .NET.</Description>
-		<PackageTags>nepali;bikram-sambat;bs;astronomy;julian-day;calendar</PackageTags>
+		<Authors>StupaLabs</Authors>
+		<Company>StupaLabs</Company>
+		<Description>Bikram Sambat (BS) calendar library for .NET 8 with zero-allocation conversion hot paths, a modern precalculated month-start table with published-calendar spot checks, and astronomical Sankranti and Tithi calculations for BS 369-3069.</Description>
+		<PackageTags>nepali;bikram-sambat;bs;calendar;datetime;astronomy;panchanga;tithi;nepal;localization</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- TODO (v1.0.0): remove this suppression and add XML docs to all public members. 88 CS1591 warnings on 2026-11-29; tracked in docs/xml-doc-backlog.md. -->
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
     <EmbeddedResource Include="Calendar\bs-month-starts.bin" LogicalName="StupaLabs.Utility.NPDate.Calendar.bs-month-starts.bin" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
+		<None Include="..\..\LICENSE.txt" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 </Project>

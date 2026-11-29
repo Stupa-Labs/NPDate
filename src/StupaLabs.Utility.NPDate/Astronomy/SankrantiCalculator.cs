@@ -92,6 +92,8 @@ public static class SankrantiCalculator
     /// </summary>
     /// <param name="targetLongitude">0–360°. 0° = March equinox, 90° = June solstice, …</param>
     /// <param name="guess">Initial JD. Must be within ~90° (≈ 3 months) of the true crossing.</param>
+    /// <param name="maxIter">Maximum number of solver iterations.</param>
+    /// <param name="tol">Angular convergence tolerance in degrees.</param>
     public static JulianDay FindTropicalCrossing(
         double targetLongitude, JulianDay guess, int maxIter = 20, double tol = 1e-8)
     {
