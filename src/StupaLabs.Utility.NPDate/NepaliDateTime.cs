@@ -29,30 +29,36 @@ public readonly struct NepaliDateTime
     public static NepaliDateTime MaxValue
         => new(BsLookupTable.TotalDays - 1, TimeSpan.TicksPerDay - 1);
 
-    /// <summary>Current date in Nepal (system-local time).</summary>
+    /// <summary>
+    /// Current date and time in <b>Nepal Standard Time</b> (UTC+5:45).
+    /// This is the correct default for BS because the calendar is defined by Nepal's civil date.
+    /// </summary>
+    public static NepaliDateTime Now
+        => FromDateTime(DateTime.SpecifyKind(DateTime.UtcNow.AddHours(5.75), DateTimeKind.Unspecified));
 
-    /// <summary>Nepal civil date at midnight (00:00:00), matching <see cref="DateTime.Today"/>. Time component is always zero. For current date + time, use <see cref="NowInNepal"/>.</summary>
+    /// <summary>
+    /// Current date in Nepal Standard Time, at midnight.
+    /// Time-of-day components are always zero. Use <see cref="Now"/> for the current instant.
+    /// </summary>
     public static NepaliDateTime Today
         => FromAdDate(DateOnly.FromDateTime(
                DateTime.SpecifyKind(DateTime.UtcNow.AddHours(5.75), DateTimeKind.Unspecified)));
 
     /// <summary>Current moment in Nepal Standard Time (UTC+5:45), wall-clock, <c>Kind = Unspecified</c>.</summary>
     public static NepaliDateTime NowInNepal
-        => FromDateTime(DateTime.SpecifyKind(
-               DateTime.UtcNow.AddHours(5.75), DateTimeKind.Unspecified));
+        => Now;
 
     /// <summary>Current moment using the process-local timezone. Only meaningful if the system is on NPT.</summary>
     public static NepaliDateTime NowSystemLocal
-        => FromDateTime(DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified));
+        => LocalNow;
 
-    [Obsolete("Use NowInNepal. 'Now' had ambiguous semantics.")]
-    public static NepaliDateTime Now => NowInNepal;
+    /// <summary>Current date and time in UTC, represented as a BS date and time.</summary>
+    public static NepaliDateTime UtcNow
+        => FromDateTime(DateTime.UtcNow);
 
-    [Obsolete("Use NowSystemLocal.")]
-    public static NepaliDateTime LocalNow => NowSystemLocal;
-
-    [Obsolete("No coherent meaning for a Nepal-local calendar. Use NowInNepal.")]
-    public static NepaliDateTime UtcNow => NowInNepal;
+    /// <summary>Current date and time in the machine's local timezone, represented as a BS date and time.</summary>
+    public static NepaliDateTime LocalNow
+        => FromDateTime(DateTime.Now);
 
     // ── public constructors ─────────────────────────────────────
     public NepaliDateTime(int bsYear, int bsMonth, int bsDay)

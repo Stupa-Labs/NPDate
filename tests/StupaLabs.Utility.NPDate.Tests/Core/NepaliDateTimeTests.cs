@@ -396,4 +396,81 @@ public class NepaliDateTimeTests
     public void ToString_PadsSingleDigit()
         => Assert.Equal("2082-04-09", new NepaliDateTime(2082, 4, 9).ToString());
 
+    [Fact]
+    public void Now_HasTimeOfDay()
+    {
+        var now = NepaliDateTime.Now;
+        var utc = DateTime.UtcNow;
+        bool likelyMidnight = utc.Hour == 18 && utc.Minute >= 13 && utc.Minute <= 17;
+        if (!likelyMidnight)
+            Assert.True(now.TimeOfDay.Ticks > 0,
+                $"Now must preserve time-of-day; got {now.TimeOfDay} at UTC {utc:HH:mm:ss}");
+    }
+
+    [Fact]
+    public void Today_HasZeroTime()
+        => Assert.Equal(0L, NepaliDateTime.Today.TimeOfDay.Ticks);
+
+    [Fact]
+    public void Now_And_Today_AgreeOnDate()
+    {
+        var now = NepaliDateTime.Now;
+        var today = NepaliDateTime.Today;
+        Assert.Equal(today.Year, now.Year);
+        Assert.Equal(today.Month, now.Month);
+        Assert.Equal(today.Day, now.Day);
+    }
+
+    [Fact]
+    public void UtcNow_HasTimeOfDay()
+        => Assert.True(NepaliDateTime.UtcNow.TimeOfDay.Ticks > 0);
+
+    [Fact]
+    public void LocalNow_HasTimeOfDay()
+        => Assert.True(NepaliDateTime.LocalNow.TimeOfDay.Ticks > 0);
+
+    [Fact]
+    public void Now_FormattedWithTime_ShowsNonZeroTime()
+    {
+        var now = NepaliDateTime.Now;
+        var utc = DateTime.UtcNow;
+        bool likelyMidnight = utc.Hour == 18 && utc.Minute >= 13 && utc.Minute <= 17;
+        if (likelyMidnight) return;
+        string formatted = now.ToString("yyyy MMMM dd HH:mm:ss");
+        Assert.False(formatted.Contains(" 00:00:00", StringComparison.Ordinal),
+            $"Now formatted as '{formatted}' at UTC {utc:HH:mm:ss}; time is missing");
+    }
+
+    [Fact]
+    public void ToNPDate_FromDateTime_PreservesTime()
+    {
+        var ad = new DateTime(2026, 11, 29, 14, 35, 22, DateTimeKind.Unspecified);
+        var bs = ad.ToNPDate();
+        Assert.Equal(14, bs.Hour);
+        Assert.Equal(35, bs.Minute);
+        Assert.Equal(22, bs.Second);
+    }
+
+    [Fact]
+    public void ToNPDate_FromDateTimeToday_HasZeroTime()
+        => Assert.Equal(0L, DateTime.Today.ToNPDate().TimeOfDay.Ticks);
+
+    [Fact]
+    public void Now_IsNepalTime_NotUtc()
+    {
+        var utc = DateTime.UtcNow;
+        var expectedNepal = NepaliDateTime.FromDateTime(utc.AddHours(5.75));
+        var now = NepaliDateTime.Now;
+        Assert.Equal(expectedNepal.ToAdDate(), now.ToAdDate());
+        Assert.InRange(Math.Abs(expectedNepal.TimeOfDay.Ticks - now.TimeOfDay.Ticks), 0, TimeSpan.TicksPerSecond * 2);
+        Assert.Equal(NepaliDateTime.FromDateTime(utc).ToAdDate(), NepaliDateTime.UtcNow.ToAdDate());
+    }
+
+    [Theory]
+    [InlineData("yyyy MMMM dd tt", "2083 Mangsir 13 AM")]
+    [InlineData("yyyy MMMM dd  tt", "2083 Mangsir 13  AM")]
+    [InlineData("yyyy MMMM dd\\ tt", "2083 Mangsir 13 AM")]
+    public void SpaceHandling_IsPreservedExactly(string format, string expected)
+        => Assert.Equal(expected, new NepaliDateTime(2083, 8, 13).ToString(format));
+
 }

@@ -42,3 +42,18 @@ The checked civil month start is 2026-11-17 (BS 2083-08-01); Hamro Patro's calen
 The current Lahiri sidereal solver returns JD 2461361.084742 (2026-11-16 19:47:01 UTC) for 210° and Lahiri ayanamsa 24.228519°. Relative to the supplied instant, this is -339.0 minutes. The civil-day placement remains correct because the checked-in modern month-start table places BS 2083-08-01 on November 17. This time-of-day comparison is recorded as a convention/reference discrepancy; the source convention is unconfirmed, and no correction has been applied to the astronomy solver.
 
 For context, the 2026 apparent solar crossing diagnostic residuals versus the listed timeanddate event times are March -8.09 min, June -4.44 min, September +3.74 min, and December -0.48 min. The acceptance tolerance is +/-15 minutes, consistent with the approximate 0.01 degree accuracy of this truncated solar algorithm. These event checks do not establish that two sidereal almanac conventions are equivalent.
+
+## Time zones
+
+`NepaliDateTime` stores a Bikram Sambat date and wall-clock time with no time-zone identifier. Its current-time properties use these explicit bases:
+
+| Property | Date basis | Time basis |
+|---|---|---|
+| `NepaliDateTime.Now` | Nepal civil date | Nepal Standard Time (UTC+5:45) |
+| `NepaliDateTime.Today` | Nepal civil date | Midnight (zero) |
+| `NepaliDateTime.UtcNow` | UTC civil date | UTC |
+| `NepaliDateTime.LocalNow` | Machine local date | Machine local time |
+
+Use `Now` when asking for the current BS date and time in Nepal. Use `LocalNow` or `UtcNow` when the corresponding machine-local or UTC wall-clock value is intended. The difference between `Now` and a local clock is the expected difference between Nepal time and that local time zone.
+
+`ToDateTime()` returns a `DateTime` with `Kind = Unspecified` and the same stored date and time fields; it does not convert between time zones. To assign a zone, compose a `DateTimeOffset` explicitly, for example `new DateTimeOffset(value.ToDateTime(), TimeSpan.FromHours(5.75))` for a Nepal wall-clock value.
