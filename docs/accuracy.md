@@ -34,3 +34,11 @@ BS 369–1999 and BS 2100–3069 use astronomical computation. Month starts may 
 The library's `LahiriAyanamsa` polynomial follows the Lahiri convention and reproduces Swiss Ephemeris Lahiri values to the precision checked in project diagnostics. Nepali almanacs may use a Surya-Siddhanta-derived convention with a different zero epoch; the reported offset is approximately 0.2–0.3°, which can move a Sankranti instant by as much as six hours. The modern table determines civil-day placement for BS 2000–2099; it does not make a Lahiri instant identical to an instant calculated under another convention.
 
 Do not tune the Lahiri polynomial to match a single almanac instant. Comparisons against another convention should be documented as known discrepancies and should not assert tighter precision than the algorithm and conventions support.
+
+### Brischik Sankranti 2083 spot check
+
+The checked civil month start is 2026-11-17 (BS 2083-08-01); Hamro Patro's calendar page is the source for that civil date: [BS 2083, month 8](https://www.hamropatro.com/en/calendar/2083/8). The project supplied an exact Nepal almanac moment of 2026-11-17 01:26 NPT (2026-11-16 19:41 UTC, JD 2461361.320139). That exact instant's original almanac/source has not been independently identified.
+
+The current Lahiri sidereal solver returns JD 2461361.084742 (2026-11-16 19:47:01 UTC) for 210° and Lahiri ayanamsa 24.228519°. Relative to the supplied instant, this is -339.0 minutes. The civil-day placement remains correct because the checked-in modern month-start table places BS 2083-08-01 on November 17. This time-of-day comparison is recorded as a convention/reference discrepancy; the source convention is unconfirmed, and no correction has been applied to the astronomy solver.
+
+For context, the 2026 apparent solar crossing diagnostic residuals versus the listed timeanddate event times are March -8.09 min, June -4.44 min, September +3.74 min, and December -0.48 min. The acceptance tolerance is +/-15 minutes, consistent with the approximate 0.01 degree accuracy of this truncated solar algorithm. These event checks do not establish that two sidereal almanac conventions are equivalent.
