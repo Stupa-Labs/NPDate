@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace StupaLabs.Utility.NPDate;
+namespace StupaLabs.Utility.NPDate.Serialization;
 
 /// <summary>Serializes BS dates as ISO-like strings without converting the calendar system.</summary>
 public sealed class NepaliDateTimeJsonConverter : JsonConverter<NepaliDateTime>

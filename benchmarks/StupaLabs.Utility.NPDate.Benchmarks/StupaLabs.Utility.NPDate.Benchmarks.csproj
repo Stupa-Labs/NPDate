@@ -19,7 +19,7 @@
 
 	<ItemGroup>
 		
-		<ProjectReference Include="..\NPDate\NPDate.csproj" />
+		<ProjectReference Include="..\..\src\StupaLabs.Utility.NPDate\StupaLabs.Utility.NPDate.csproj" />
 	</ItemGroup>
 
 </Project>

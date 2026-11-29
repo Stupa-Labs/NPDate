@@ -11,7 +11,8 @@ for (int year = BsLookupTable.MinBsYear; year <= BsLookupTable.MaxBsYear; year++
     for (int month = 0; month < 12; month++) values[offset + month] = starts[month].DayNumber;
     values[offset + 12] = starts[12].DayNumber;
 }
-var binaryPath = Path.Combine("NPDate", "Calendar", "bs-month-starts.bin");
+var libraryRoot = Path.Combine("src", "StupaLabs.Utility.NPDate");
+var binaryPath = Path.Combine(libraryRoot, "Calendar", "bs-month-starts.bin");
 using var binaryStream = new MemoryStream();
 using (var writer = new BinaryWriter(binaryStream, Encoding.UTF8, leaveOpen: true))
     foreach (int value in values) writer.Write(value);
@@ -45,7 +46,7 @@ for (int i = 0; i < modern.Count; i++)
 }
 source.AppendLine("    };");
 source.AppendLine("}");
-var sourcePath = Path.Combine("NPDate", "Calendar", "GeneratedTable.cs");
+var sourcePath = Path.Combine(libraryRoot, "Calendar", "GeneratedTable.cs");
 if (verify)
 {
     if (!File.Exists(binaryPath) || !File.ReadAllBytes(binaryPath).AsSpan().SequenceEqual(binaryData))

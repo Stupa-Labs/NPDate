@@ -9,6 +9,7 @@
 *.user
 *.userosscache
 *.sln.docstates
+.nuget-isolated/
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -18,6 +19,7 @@ mono_crash.*
 
 # Build results
 agent-docs/
+failures.txt
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/

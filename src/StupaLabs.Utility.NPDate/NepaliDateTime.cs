@@ -3,6 +3,7 @@ using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using StupaLabs.Utility.NPDate.Calendar;
+using StupaLabs.Utility.NPDate.Serialization;
 using StupaLabs.Utility.NPDate.Localization;
 
 namespace StupaLabs.Utility.NPDate;
