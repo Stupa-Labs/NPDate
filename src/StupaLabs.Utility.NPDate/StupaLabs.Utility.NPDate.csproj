@@ -21,6 +21,7 @@
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<!-- TODO (v1.0.0): remove this suppression and add XML docs to all public members. 88 CS1591 warnings on 2026-11-29; tracked in docs/xml-doc-backlog.md. -->
 		<NoWarn>$(NoWarn);CS1591</NoWarn>
+		<Title>NPDate</Title>
 	</PropertyGroup>
 
 	<ItemGroup>
