@@ -209,13 +209,28 @@ public class NepaliDateTimeFormatterTests
     }
 
     [Fact]
-    public void ZeroAllocated_FullFormat()
+    public void TryFormat_Allocation_FreeInSteadyState()
     {
-        var buf = new char[64];
-        long bytes = MeasureAllocated(Dt, buf, "yyyy MMMM dd dddd HH:mm:ss tt");
-        Assert.True(bytes < 500,
-            $"Full format allocated {bytes} B over 10K iterations " +
-            $"({bytes / 10_000.0:F3} B/call). Expected ~0.");
+        char[] buf = new char[64];
+        const string Format = "yyyy MMMM dd dddd HH:mm:ss tt";
+        var dt = new NepaliDateTime(2083, 8, 13, 9, 49, 3);
+
+        // Warmup: well past Tier-1 JIT recompilation threshold.
+        for (int i = 0; i < 10_000; i++)
+            dt.TryFormat(buf, out _, Format);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        long before = GC.GetTotalAllocatedBytes(precise: true);
+        for (int i = 0; i < 100_000; i++)
+            dt.TryFormat(buf, out _, Format);
+        long after = GC.GetTotalAllocatedBytes(precise: true);
+
+        long allocated = after - before;
+        // 8 KB slack = 0.08 B/call. Catches real allocations (min 24B) without JIT noise.
+        Assert.True(allocated < 8192, $"TryFormat allocated {allocated} B over 100K calls.");
     }
 
     [Fact]
