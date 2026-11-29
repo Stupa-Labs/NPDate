@@ -2,5 +2,6 @@
   <Project Path="NPDate.Tests/NPDate.Tests.csproj" />
   <Project Path="NPDate.Throughput/NPDate.Throughput.csproj" Id="fba582a2-cf69-499a-bcdf-1ff0c5bbcef4" />
   <Project Path="NPDate/NPDate.csproj" />
+  <Project Path="tools/NPDate.CodeGen/NPDate.CodeGen.csproj" />
   <Project Path="NpDateBenchmarks/NpDate.Benchmarks.csproj" Id="ef6bb420-4634-4e84-8548-e9dd7f37127d" />
 </Solution>
