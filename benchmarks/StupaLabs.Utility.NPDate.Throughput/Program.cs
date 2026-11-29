@@ -1,6 +1,7 @@
 ﻿using StupaLabs.Utility.NPDate;
 using StupaLabs.Utility.NPDate.Astronomy;
 using StupaLabs.Utility.NPDate.Calendar;
+using StupaLabs.Utility.NPDate.Localization;
 using System.Diagnostics;
 
 // ─────────────────────────────────────────────────────────────
@@ -129,50 +130,48 @@ if (throughput)
 
 }
 
-// actual date conversion today 
 Console.WriteLine("---------------");
-Console.WriteLine("Actual today conversion ");
-Console.WriteLine("---------------");
-
-var today = NepaliDateTime.Today;
-
-var bss = new NepaliDateTime(2083, 8, 9);   // 2083 Mangsir 9
-
-DateOnly adDate = bss.ToAdDate();           // 2026-11-25
-DateTime adDt   = bss.ToDateTime();         // 2026-11-25 00:00:00
-Console.WriteLine(adDate);    // 11/25/2026
-// Path A — goes through ComputeMonthStarts, applies AstronomyCorrections
-var pathA = BsMonthBuilder.GetMonthStart(2083, 8).AddDays(9 - 1);   // Mangsir 1 + 8
-Console.WriteLine(pathA);              // → 2026-11-25  (correct)
-
-// Path B — goes through packed table + _tableStartAdDayNumber
-var pathB = new NepaliDateTime(2083, 8, 9).ToAdDate();
-Console.WriteLine(pathB);              // → 2026-11-24  ← your bug
-
-
-Console.WriteLine(today.ToString("yyyy MMMM dd dddd"));  // 2082 Baishakh 01 Monday
-Console.WriteLine(today.ToString("yyyy MMMM dd HH:mm:ss tt"));
-Console.WriteLine(today.IsPurnima);
-Console.WriteLine(today.ToString("yyyy MMMM dd  tt"));
-Console.WriteLine(today.ToNepaliString());
-
-
-Console.WriteLine(today.GetMonthName());
-Console.WriteLine(today.BsDayNumber);
-Console.WriteLine(today.DayOfWeek);
-Console.WriteLine(today.GetDayName());
-Console.WriteLine(today.ToAdDate());
-
-Console.WriteLine("---------------");
-Console.WriteLine("Time debug");
+Console.WriteLine("Actual today conversion");
 Console.WriteLine("---------------");
 
-Console.WriteLine(today.TimeOfDay);
-Console.WriteLine(NepaliDateTime.NowInNepal);
-Console.WriteLine(NepaliDateTime.NowSystemLocal);
+var nowUtc = DateTime.UtcNow;
+var nowNpt = nowUtc.AddHours(5.75);
+var bsNow = NepaliDateTime.Now;
+var bsToday = NepaliDateTime.Today;
+var bsUtc = NepaliDateTime.UtcNow;
+var bsLocal = NepaliDateTime.LocalNow;
 
+Console.WriteLine($"UTC now:                {nowUtc:yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine($"NPT now (UTC+5:45):     {nowNpt:yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine();
+Console.WriteLine($"NepaliDateTime.Now:     {bsNow:yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine($"  .ToString():          {bsNow}");
+Console.WriteLine($"  .ToNepaliString():    {bsNow.ToNepaliString("yyyy MMMM dd HH:mm:ss")}");
+Console.WriteLine($"  .TimeOfDay:           {bsNow.TimeOfDay}");
+Console.WriteLine();
+Console.WriteLine($"NepaliDateTime.Today:   {bsToday:yyyy-MM-dd HH:mm:ss}  (midnight by design)");
+Console.WriteLine($"NepaliDateTime.UtcNow:  {bsUtc:yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine($"NepaliDateTime.LocalNow:{bsLocal:yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine();
+Console.WriteLine($"DateTime.Now.ToNPDate():   {DateTime.Now.ToNPDate():yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine($"DateTime.Today.ToNPDate(): {DateTime.Today.ToNPDate():yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine($"DateTime.UtcNow.ToNPDate():{DateTime.UtcNow.ToNPDate():yyyy-MM-dd HH:mm:ss}");
+Console.WriteLine();
+Console.WriteLine($"Today's AD date:        {bsNow.ToAdDate():yyyy-MM-dd}");
+Console.WriteLine($"Today's BS date:        {bsNow.Year}-{bsNow.Month:D2}-{bsNow.Day:D2}");
+Console.WriteLine($"Day of week:            {bsNow.DayOfWeek}");
+Console.WriteLine($"Fiscal year:            {bsNow.GetFiscalYear()}");
+Console.WriteLine($"Tithi at sunrise:       {bsNow.GetTithiAtSunrise()}");
+Console.WriteLine();
 Console.WriteLine("---------------");
-
+Console.WriteLine("Time semantics debug");
+Console.WriteLine("---------------");
+Console.WriteLine($".Now.Ticks              {bsNow.Ticks}");
+Console.WriteLine($".Now.TimeOfDay.Ticks    {bsNow.TimeOfDay.Ticks}");
+Console.WriteLine($".Today.TimeOfDay.Ticks  {bsToday.TimeOfDay.Ticks}   <- always 0");
+Console.WriteLine($".Now.ToString(\"HH:mm:ss\")   {bsNow.ToString("HH:mm:ss")}");
+Console.WriteLine($".Now.ToString(\"yyyy-MM-dd\") {bsNow.ToString("yyyy-MM-dd")}");
+Console.WriteLine($".Now.ToString(\"yyyy-MM-dd HH:mm:ss\") {bsNow.ToString("yyyy-MM-dd HH:mm:ss")}");
 
 
 
