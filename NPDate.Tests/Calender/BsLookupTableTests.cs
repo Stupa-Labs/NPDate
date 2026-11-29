@@ -51,61 +51,50 @@ public class BsLookupTableTests
     // ─────────────────────────────────────────────────────────────
     //  Consistency with BsMonthBuilder for BS 2078–2082
     // ─────────────────────────────────────────────────────────────
-    [Theory]
-    [InlineData(2078)]
-    [InlineData(2079)]
-    [InlineData(2080)]
-    [InlineData(2081)]
-    [InlineData(2082)]
-    public void EveryDayInYear_MatchesBsMonthBuilder(int bsYear)
+    [Fact]
+    public void EveryModernDay_MatchesBsMonthBuilder()
     {
-        var starts = BsMonthBuilder.ComputeMonthStarts(bsYear);
-        int yearStartBsDay = BsLookupTable.GetYearStartDayNumber(bsYear);
-
-        for (int m = 0; m < 12; m++)
+        for (int bsYear = 2000; bsYear <= 2099; bsYear++)
         {
-            int monthLen = starts[m + 1].DayNumber - starts[m].DayNumber;
-            for (int d = 1; d <= monthLen; d++)
+            var starts = BsMonthBuilder.ComputeMonthStarts(bsYear);
+            int yearStartBsDay = BsLookupTable.GetYearStartDayNumber(bsYear);
+            for (int m = 0; m < 12; m++)
             {
-                int bsDayNumber = yearStartBsDay + (starts[m].DayNumber - starts[0].DayNumber) + (d - 1);
-                BsLookupTable.GetYearMonthDay(bsDayNumber, out int y, out int mo, out int dy);
-                Assert.Equal(bsYear, y);
-                Assert.Equal(m + 1, mo);
-                Assert.Equal(d, dy);
+                int monthLen = starts[m + 1].DayNumber - starts[m].DayNumber;
+                for (int d = 1; d <= monthLen; d++)
+                {
+                    int bsDayNumber = yearStartBsDay + (starts[m].DayNumber - starts[0].DayNumber) + (d - 1);
+                    BsLookupTable.GetYearMonthDay(bsDayNumber, out int y, out int mo, out int dy);
+                    Assert.Equal(bsYear, y);
+                    Assert.Equal(m + 1, mo);
+                    Assert.Equal(d, dy);
+                }
             }
         }
     }
 
-    [Theory]
-    [InlineData(2082, 1)]
-    [InlineData(2082, 2)]
-    [InlineData(2080, 10)]
-    [InlineData(2081, 12)]
-    public void GetMonthStartDayNumber_MatchesBsMonthBuilder(int bsYear, int bsMonth)
+    [Fact]
+    public void ModernMonthStartDayNumbers_MatchBsMonthBuilder()
     {
-        var start = BsMonthBuilder.GetMonthStart(bsYear, bsMonth);
-        int bsDayNumber = BsLookupTable.GetMonthStartDayNumber(bsYear, bsMonth);
-        BsLookupTable.GetYearMonthDay(bsDayNumber, out int y, out int m, out int d);
-        Assert.Equal(bsYear, y);
-        Assert.Equal(bsMonth, m);
-        Assert.Equal(1, d);
-        Assert.Equal(start.DayNumber, BsLookupTable.ToAdDayNumber(bsDayNumber));
+        for (int bsYear = 2000; bsYear <= 2099; bsYear++)
+        {
+            for (int bsMonth = 1; bsMonth <= 12; bsMonth++)
+            {
+                var start = BsMonthBuilder.GetMonthStart(bsYear, bsMonth);
+                int bsDayNumber = BsLookupTable.GetMonthStartDayNumber(bsYear, bsMonth);
+                BsLookupTable.GetYearMonthDay(bsDayNumber, out int year, out int month, out int day);
+                Assert.Equal(bsYear, year);
+                Assert.Equal(bsMonth, month);
+                Assert.Equal(1, day);
+                Assert.Equal(start.DayNumber, BsLookupTable.ToAdDayNumber(bsDayNumber));
+            }
+        }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    //  Verified calendar anchors — the same 36 rows as BsMonthBuilderTests
-    // ─────────────────────────────────────────────────────────────
+    // External anchor rows are maintained in PrecalculatedMonthStartsTests.
     [Theory]
-    [InlineData(2082, 1, 2025, 4, 14)]
-    [InlineData(2082, 2, 2025, 5, 15)]
-    [InlineData(2082, 3, 2025, 6, 15)]
-    [InlineData(2082, 4, 2025, 7, 16)]
-    [InlineData(2081, 1, 2024, 4, 13)]
-    [InlineData(2081, 2, 2024, 5, 14)]
-    [InlineData(2080, 10, 2024, 1, 15)]
-    [InlineData(2078, 1, 2021, 4, 14)]
-    public void ToAdDayNumber_MatchesDateOnlyDayNumber(
-        int bsYear, int bsMonth, int adYear, int adMonth, int adDay)
+    [InlineData(2000, 1, 1943, 4, 14)] // Source: https://www.hamropatro.com/en/calendar/2000/1
+    public void ToAdDayNumber_MatchesHamroPatroAnchor(int bsYear, int bsMonth, int adYear, int adMonth, int adDay)
     {
         var expected = new DateOnly(adYear, adMonth, adDay).DayNumber;
         int bsDayNumber = BsLookupTable.GetMonthStartDayNumber(bsYear, bsMonth);
