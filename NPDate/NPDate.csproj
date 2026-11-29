@@ -15,4 +15,8 @@
 		<PackageTags>nepali;bikram-sambat;bs;astronomy;julian-day;calendar</PackageTags>
 	</PropertyGroup>
 
+	<ItemGroup>
+		<EmbeddedResource Include="Calendar\bs-month-starts.bin" LogicalName="StupaLabs.Utility.NPDate.Calendar.bs-month-starts.bin" />
+	</ItemGroup>
+
 </Project>

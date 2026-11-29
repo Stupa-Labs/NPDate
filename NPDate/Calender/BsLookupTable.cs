@@ -1,4 +1,6 @@
 ﻿using System;
+using System.IO;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace StupaLabs.Utility.NPDate.Calendar;
@@ -9,8 +11,7 @@ namespace StupaLabs.Utility.NPDate.Calendar;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Built once at type initialization from <see cref="BsMonthBuilder"/> (≈ 1 s on a
-/// modern CPU). After construction, <see cref="GetYearMonthDay"/> is a single
+/// Loaded once at type initialization from an embedded month-boundary table. After construction, <see cref="GetYearMonthDay"/> is a single
 /// <see cref="uint"/> array read plus three bitwise operations — suitable for the
 /// 2–3 ns target of the calendar's hot path.
 /// </para>
@@ -148,31 +149,39 @@ public static class BsLookupTable
 
     static BsLookupTable()
     {
-        // Upper bound: 366 days/year. Resized at the end to the exact length.
-        var packed = new uint[TotalBsYears * 366];
-        var monthStarts = new int[TotalBsYears * 12];
-
-        int dayIdx = 0;
-        for (int y = 0; y < TotalBsYears; y++)
+        const int boundaryCount = TotalBsYears * 12 + 1;
+        var boundaries = new int[boundaryCount];
+        using (Stream stream = typeof(BsLookupTable).GetTypeInfo().Assembly
+            .GetManifestResourceStream("StupaLabs.Utility.NPDate.Calendar.bs-month-starts.bin")
+            ?? throw new InvalidOperationException("Embedded BS month-boundary table is missing."))
+        using (var reader = new BinaryReader(stream))
         {
-            var starts = BsMonthBuilder.ComputeMonthStarts(y + MinBsYear);
-            for (int m = 0; m < 12; m++)
+            for (int i = 0; i < boundaries.Length; i++) boundaries[i] = reader.ReadInt32();
+            if (stream.Position != stream.Length)
+                throw new InvalidDataException("Embedded BS month-boundary table has an unexpected length.");
+        }
+
+        int tableStartAdDayNumber = boundaries[0];
+        int tableLengthDays = boundaries[^1] - tableStartAdDayNumber;
+        var packed = new uint[tableLengthDays];
+        var monthStarts = new int[TotalBsYears * 12];
+        for (int yearOffset = 0; yearOffset < TotalBsYears; yearOffset++)
+        {
+            for (int monthOffset = 0; monthOffset < 12; monthOffset++)
             {
-                monthStarts[y * 12 + m] = dayIdx;
-                int monthLen = starts[m + 1].DayNumber - starts[m].DayNumber;
-                for (int d = 1; d <= monthLen; d++)
-                    packed[dayIdx++] = (uint)((y << 10) | ((m + 1) << 6) | d);
+                int boundaryIndex = yearOffset * 12 + monthOffset;
+                int start = boundaries[boundaryIndex] - tableStartAdDayNumber;
+                int end = boundaries[boundaryIndex + 1] - tableStartAdDayNumber;
+                monthStarts[boundaryIndex] = start;
+                for (int dayOffset = 0; dayOffset < end - start; dayOffset++)
+                    packed[start + dayOffset] = (uint)((yearOffset << 10) | ((monthOffset + 1) << 6) | (dayOffset + 1));
             }
         }
 
-        if (dayIdx < packed.Length)
-            Array.Resize(ref packed, dayIdx);
-
-        // Assignments are legal here — this is the static ctor.
         _dayToPackedYmd = packed;
         _monthStartDayNumber = monthStarts;
-        _tableLengthDays = dayIdx;
-        _tableStartAdDayNumber = BsMonthBuilder.GetMonthStart(MinBsYear, 1).DayNumber;
+        _tableLengthDays = tableLengthDays;
+        _tableStartAdDayNumber = tableStartAdDayNumber;
     }
 
     // ─────────────────────────────────────────────────────────────

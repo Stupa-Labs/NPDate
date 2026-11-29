@@ -27,6 +27,16 @@ public static class BsMonthBuilder
         ValidateYear(bsYear);
 
         var starts = new DateOnly[13];
+        if (PrecalculatedMonthStarts.Covers(bsYear))
+        {
+            for (int month = 0; month < 12; month++)
+                starts[month] = DateOnly.FromDayNumber(
+                    PrecalculatedMonthStarts.GetMonthStartAdDayNumber(bsYear, month + 1));
+            starts[12] = DateOnly.FromDayNumber(
+                PrecalculatedMonthStarts.GetNextYearStartAdDayNumber(bsYear));
+            return starts;
+        }
+
         for (int sign = 0; sign < 12; sign++)
         {
             var jd = SankrantiCalculator.FindSankranti(sign, bsYear);
