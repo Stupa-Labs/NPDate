@@ -17,8 +17,8 @@
 		<PackageTags>bikram-sambat;nepali-calendar;bs-date;nepal;fiscal-year;nepali;datetime</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageProjectUrl>https://github.com/StupaLabs/NPDate</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/StupaLabs/NPDate</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/Stupa-Labs/NPDate</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/Stupa-Labs/NPDate</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
