@@ -105,6 +105,58 @@ public readonly struct NepaliDateTime
     public int Month { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => BsLookupTable.GetMonth(_bsDayNumber); }
     public int Day { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => BsLookupTable.GetDay(_bsDayNumber); }
 
+    /// <summary>Gets the number of days in the BS month represented by this instance.</summary>
+    public int DaysInMonth { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => BsLookupTable.GetMonthLength(Year, Month); }
+
+    /// <summary>Gets the last day of this BS month at midnight.</summary>
+    public NepaliDateTime LastDayOfMonth
+        => new(_bsDayNumber - (Day - 1) + DaysInMonth - 1, 0);
+
+    /// <summary>Gets this date with the time-of-day set to midnight.</summary>
+    public NepaliDateTime Date => new(_bsDayNumber, 0);
+
+    /// <summary>Gets the number of days in a BS month.</summary>
+    /// <param name="year">The BS year.</param>
+    /// <param name="month">The BS month from 1 through 12.</param>
+    /// <returns>The number of days in the requested month.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The year or month is outside the supported range.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int GetMonthLength(int year, int month)
+        => BsLookupTable.GetMonthLength(year, month);
+
+    /// <summary>Determines whether the supplied BS year, month, and day form a supported date.</summary>
+    /// <param name="year">The BS year.</param>
+    /// <param name="month">The BS month.</param>
+    /// <param name="day">The day of the month.</param>
+    /// <returns><see langword="true"/> when the date is valid; otherwise <see langword="false"/>.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsValid(int year, int month, int day)
+    {
+        if (year < BsLookupTable.MinBsYear || year > BsLookupTable.MaxBsYear
+            || month < 1 || month > 12 || day < 1)
+            return false;
+
+        return day <= BsLookupTable.GetMonthLength(year, month);
+    }
+
+    /// <summary>Enumerates each midnight in the requested BS month.</summary>
+    /// <param name="year">The BS year.</param>
+    /// <param name="month">The BS month from 1 through 12.</param>
+    /// <returns>Each date in the month, in ascending order.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The year or month is outside the supported range.</exception>
+    public static IEnumerable<NepaliDateTime> GetDaysInMonth(int year, int month)
+    {
+        int monthLength = BsLookupTable.GetMonthLength(year, month);
+        int startDayNumber = BsLookupTable.GetMonthStartDayNumber(year, month);
+        return EnumerateMonth(startDayNumber, monthLength);
+
+        static IEnumerable<NepaliDateTime> EnumerateMonth(int start, int length)
+        {
+            for (int day = 0; day < length; day++)
+                yield return new NepaliDateTime(start + day, 0);
+        }
+    }
+
     public int Hour => (int)(_timeTicks / TimeSpan.TicksPerHour);
     public int Minute => (int)(_timeTicks / TimeSpan.TicksPerMinute % 60);
     public int Second => (int)(_timeTicks / TimeSpan.TicksPerSecond % 60);
@@ -253,6 +305,16 @@ public readonly struct NepaliDateTime
         return new NepaliDateTime((int)newBsDay, totalTimeTicks);
     }
 
+    /// <summary>Gets the elapsed age from this instance to <paramref name="to"/>.</summary>
+    /// <param name="to">The date-time at which to measure the age.</param>
+    /// <returns>The elapsed years, months, and days.</returns>
+    public NepaliAge GetAge(NepaliDateTime to) => NepaliAge.Between(this, to);
+
+    /// <summary>Gets the age at this instance from <paramref name="birthDate"/>.</summary>
+    /// <param name="birthDate">The person's birth date and time.</param>
+    /// <returns>The elapsed years, months, and days.</returns>
+    public NepaliAge AgeAt(NepaliDateTime birthDate) => NepaliAge.Between(birthDate, this);
+
     // ── equality / comparison ──────────────────────────────────
     public bool Equals(NepaliDateTime other)
         => _bsDayNumber == other._bsDayNumber && _timeTicks == other._timeTicks;
@@ -266,6 +328,33 @@ public readonly struct NepaliDateTime
     {
         int c = _bsDayNumber.CompareTo(other._bsDayNumber);
         return c != 0 ? c : _timeTicks.CompareTo(other._timeTicks);
+    }
+
+    /// <summary>Compares two nullable dates, treating null as less than any date.</summary>
+    /// <param name="a">The first nullable date.</param>
+    /// <param name="b">The second nullable date.</param>
+    /// <returns>Negative when <paramref name="a"/> sorts first, zero when equal, or positive when it sorts last.</returns>
+    public static int Compare(NepaliDateTime? a, NepaliDateTime? b)
+    {
+        if (a is null) return b is null ? 0 : -1;
+        if (b is null) return 1;
+        return a.Value.CompareTo(b.Value);
+    }
+
+    /// <summary>Subtracts two BS date-times and returns their signed elapsed time.</summary>
+    public static TimeSpan operator -(NepaliDateTime a, NepaliDateTime b)
+        => TimeSpan.FromTicks(a.Ticks - b.Ticks);
+
+    /// <summary>Adds a time interval to a BS date-time.</summary>
+    public static NepaliDateTime operator +(NepaliDateTime value, TimeSpan interval)
+        => value.AddTicks(interval.Ticks);
+
+    /// <summary>Subtracts a time interval from a BS date-time.</summary>
+    public static NepaliDateTime operator -(NepaliDateTime value, TimeSpan interval)
+    {
+        if (interval.Ticks == long.MinValue)
+            throw new ArgumentOutOfRangeException(nameof(interval), "Result is outside the supported BS range.");
+        return value.AddTicks(-interval.Ticks);
     }
 
     public static bool operator ==(NepaliDateTime a, NepaliDateTime b) => a.Equals(b);
