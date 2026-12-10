@@ -10,7 +10,7 @@
 		<LangVersion>latest</LangVersion>
 		<PackageId>StupaLabs.Utility.NPDate</PackageId>
 		<Version>0.1.0-alpha.1</Version>
-		<Authors>StupaLabs</Authors>
+		<Authors>diwacreation3</Authors>
 		<Company>StupaLabs</Company>
 		<Description>Bikram Sambat (BS) calendar library for .NET with a precalculated BS 2000–2099 table, Hamro Patro spot checks, and astronomical best-effort dates for BS 369–3069. Includes parsing, formatting, Devanagari numerals, and Nepali fiscal-year helpers.</Description>
 		<PackageTags>bikram-sambat;nepali-calendar;bs-date;nepal;fiscal-year;nepali;datetime</PackageTags>
