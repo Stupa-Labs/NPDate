@@ -179,13 +179,20 @@ Tithi is calculated from astronomical positions at sunrise. See [docs/accuracy.m
 
 ## Validation status
 
-For BS 2000–2099, month starts are compared against `NepDate` v2.0.7. The table matches 1,199 of 1,200 oracle boundaries; the single exception is BS 2091-01-01, where the table follows the Hamro Patro date (2034-04-15). A deterministic 1% sample of day conversions is checked, with this published-calendar override documented in the verification report. Ten sample years were checked day by day; BS 2090 includes the separately documented one-day boundary override.
+For BS 2000–2099, month starts are compared against `NepDate` v2.0.7 and published Hamro Patro dates. The table matches 1,193 of 1,200 NepDate boundaries. Six BS 2090 month starts and the BS 2091-01-01 boundary use Hamro Patro values. A deterministic 1% sample of day conversions is checked. Ten sample years were checked day by day; BS 2090 is checked against its Hamro Patro month starts.
 
 For BS 369–1999 and BS 2100–3069, the astronomical builder is marked `[Experimental]` pending resolution of the solar-position residual (C-5). Results in those ranges are best-effort and should not be relied on for critical scheduling.
 
 ## Known calendar irregularities
 
-Hamro Patro places BS 2087-01-01 on 2030-04-14 and BS 2088-01-01 on 2031-04-16, producing a 367-day BS 2087. `GetYearLength(2087)` returns 367. The NepDate oracle gives a 364-day span for BS 2090, but Hamro Patro places BS 2090-01-01 and BS 2091-01-01 one year apart on 2033-04-15 and 2034-04-15; NPDate follows those published anchors and returns 365 days for BS 2090.
+Bikram Sambat contains a small number of astronomically anomalous years published by the Nepal Panchanga Nirnayak Samiti:
+
+- **BS 2087** — 367 days
+- **BS 2090** — 365 days
+
+These are not bugs in NPDate — they reproduce the published calendar. `GetYearLength` returns the actual value.
+
+**Note on `NepDate` compatibility:** `NepDate` v2.0.7 reports BS 2090 as 364 days and has different starts for six months in that year. NPDate uses the Hamro Patro 365-day calendar, which is authoritative for this release.
 
 The modern date table is designed to reproduce its documented oracle and published-calendar anchors; this does not imply that every date is independently validated against an official almanac. See [docs/accuracy.md](docs/accuracy.md) and [agent-docs/oracle-verification.md](agent-docs/oracle-verification.md).
 

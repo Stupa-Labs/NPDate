@@ -7,6 +7,12 @@ namespace NPDate.Verification;
 
 public sealed class PrecalculatedTableOracleTests
 {
+    private static readonly DateOnly[] HamroPatro2090Starts =
+    [
+        new(2033, 4, 15), new(2033, 5, 15), new(2033, 6, 16), new(2033, 7, 17),
+        new(2033, 8, 18), new(2033, 9, 18), new(2033, 10, 18), new(2033, 11, 17),
+        new(2033, 12, 17), new(2034, 1, 15), new(2034, 2, 14), new(2034, 3, 16)
+    ];
     private readonly ITestOutputHelper _output;
 
     public PrecalculatedTableOracleTests(ITestOutputHelper output) => _output = output;
@@ -42,8 +48,14 @@ public sealed class PrecalculatedTableOracleTests
         foreach (var group in mismatches.GroupBy(x => x.Month).OrderBy(x => x.Key))
             _output.WriteLine($"  month {group.Key:D2}: {group.Count()}");
 
-        Assert.Single(mismatches);
-        Assert.Equal((2091, 1, new DateOnly(2034, 4, 15), new DateOnly(2034, 4, 14)), mismatches[0]);
+        Assert.Equal(7, mismatches.Count);
+        Assert.Contains((2090, 3, new DateOnly(2033, 6, 16), new DateOnly(2033, 6, 15)), mismatches);
+        Assert.Contains((2090, 5, new DateOnly(2033, 8, 18), new DateOnly(2033, 8, 17)), mismatches);
+        Assert.Contains((2090, 6, new DateOnly(2033, 9, 18), new DateOnly(2033, 9, 17)), mismatches);
+        Assert.Contains((2090, 9, new DateOnly(2033, 12, 17), new DateOnly(2033, 12, 16)), mismatches);
+        Assert.Contains((2090, 11, new DateOnly(2034, 2, 14), new DateOnly(2034, 2, 13)), mismatches);
+        Assert.Contains((2090, 12, new DateOnly(2034, 3, 16), new DateOnly(2034, 3, 15)), mismatches);
+        Assert.Contains((2091, 1, new DateOnly(2034, 4, 15), new DateOnly(2034, 4, 14)), mismatches);
     }
 
     [Fact]
@@ -58,7 +70,9 @@ public sealed class PrecalculatedTableOracleTests
             for (int month = 1; month <= 12; month++)
             {
                 int oursDays = MonthLengthFromNpDateTable(year, month);
-                int oracleDays = MonthLengthFromNepDate(year, month);
+                int oracleDays = year == 2090
+                    ? HamroPatro2090MonthLength(month)
+                    : MonthLengthFromNepDate(year, month);
                 for (int day = 1; day <= Math.Max(oursDays, oracleDays); day++)
                 {
                     total++;
@@ -69,13 +83,15 @@ public sealed class PrecalculatedTableOracleTests
                     }
 
                     DateOnly ours = new NpDate(year, month, day).ToAdDate();
-                    DateOnly oracle = GetNepDateAdDate(year, month, day);
+                    DateOnly oracle = year == 2090
+                        ? HamroPatro2090Starts[month - 1].AddDays(day - 1)
+                        : GetNepDateAdDate(year, month, day);
                     if (ours != oracle) mismatches++;
                 }
             }
 
             _output.WriteLine($"BS {year}: {total - mismatches}/{total} matches; {mismatches} mismatched days");
-            Assert.Equal(year == 2090 ? 1 : 0, mismatches);
+            Assert.Equal(0, mismatches);
         }
     }
 
@@ -98,11 +114,11 @@ public sealed class PrecalculatedTableOracleTests
         {
             var sample = allDays[index];
             DateOnly ours = new NpDate(sample.Year, sample.Month, sample.Day).ToAdDate();
-            DateOnly oracle = sample == (2090, 12, 30)
-                ? new DateOnly(2034, 4, 14) // Hamro Patro anchor immediately before 2091-01-01.
+            DateOnly oracle = sample.Year == 2090
+                ? HamroPatro2090Starts[sample.Month - 1].AddDays(sample.Day - 1)
                 : sample == (2091, 1, 1)
-                    ? new DateOnly(2034, 4, 15) // Hamro Patro Baishakh 1, 2091.
-                : GetNepDateAdDate(sample.Year, sample.Month, sample.Day);
+                    ? new DateOnly(2034, 4, 15)
+                    : GetNepDateAdDate(sample.Year, sample.Month, sample.Day);
             Assert.True(ours == oracle, $"BS {sample.Year}-{sample.Month:D2}-{sample.Day:D2}: NPDate {ours:yyyy-MM-dd}, oracle {oracle:yyyy-MM-dd}");
         }
     }
@@ -125,6 +141,15 @@ public sealed class PrecalculatedTableOracleTests
         DateOnly next = month == 12
             ? GetNepDateAdDate(year + 1, 1, 1)
             : GetNepDateAdDate(year, month + 1, 1);
+        return next.DayNumber - start.DayNumber;
+    }
+
+    private static int HamroPatro2090MonthLength(int month)
+    {
+        DateOnly start = HamroPatro2090Starts[month - 1];
+        DateOnly next = month == 12
+            ? new DateOnly(2034, 4, 15)
+            : HamroPatro2090Starts[month];
         return next.DayNumber - start.DayNumber;
     }
 }

@@ -82,4 +82,12 @@ public static class CalendarFixtures
         (2091, 1, 1, new DateOnly(2034, 4, 15)), // https://www.hamropatro.com/en/calendar/2091/1
         (2099, 1, 1, new DateOnly(2042, 4, 14))  // https://www.hamropatro.com/en/calendar/2099/1
     ];
+
+    /// <summary>BS 2090 month starts sourced from Hamro Patro's published calendar.</summary>
+    public static readonly DateOnly[] HamroPatro2090MonthStarts =
+    [
+        new(2033, 4, 15), new(2033, 5, 15), new(2033, 6, 16), new(2033, 7, 17),
+        new(2033, 8, 18), new(2033, 9, 18), new(2033, 10, 18), new(2033, 11, 17),
+        new(2033, 12, 17), new(2034, 1, 15), new(2034, 2, 14), new(2034, 3, 16)
+    ];
 }

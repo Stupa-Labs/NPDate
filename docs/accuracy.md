@@ -25,9 +25,9 @@ These are algorithm-level estimates, not independent validation of every calenda
 
 “Verified” here means only that these Baishakh 1 anchors match the cited Hamro Patro pages. It does not guarantee every month start in those years matches. The C# source arrays are emitted by `tools/StupaLabs.Utility.NPDate.CodeGen`; their modern-range values are seeded by `tools/GeneratePrecalcTable`. NepDate comparison covers every month start in the range, while independent almanac checks remain limited to the cited anchors and month starts.
 
-Additional cited Hamro Patro checks cover BS 2050 months 2 and 12; BS 2083 month 8; and Baishakh 1 of BS 2087, 2088, 2090, and 2091. The table matches 1,199/1,200 NepDate month starts, with the 2091 Baishakh anchor intentionally overridden. Sampled-year and deterministic day-level results are recorded in [`agent-docs/oracle-verification.md`](../agent-docs/oracle-verification.md); NepDate is an implementation oracle, not an official almanac.
+Additional cited Hamro Patro checks cover BS 2050 months 2 and 12; BS 2083 month 8; Baishakh 1 of BS 2087, 2088, 2090, and 2091; and all twelve month starts of BS 2090. The table matches 1,193/1,200 NepDate month starts. Six BS 2090 month starts and the 2091 Baishakh anchor intentionally use Hamro Patro instead. Sampled-year and deterministic day-level results are recorded in [`agent-docs/oracle-verification.md`](../agent-docs/oracle-verification.md); NepDate is an implementation oracle, not an official almanac.
 
-Hamro Patro month starts place BS 2087 at 367 days and BS 2090 at 365 days. NepDate v2.0.7's BS 2091 Baishakh start is one day earlier than Hamro Patro; NPDate uses the Hamro Patro boundary, so the BS 2090 year length follows the published anchor. Other oracle-generated year boundaries are retained, including unusual lengths where reported by the oracle.
+Hamro Patro month starts place BS 2087 at 367 days and BS 2090 at 365 days. NepDate v2.0.7 reports BS 2090 as 364 days and differs from Hamro Patro at six month starts during that year; NPDate uses Hamro Patro's twelve published starts for BS 2090. Its 2091 Baishakh start is also sourced from Hamro Patro. Other oracle-generated year boundaries are retained, including unusual lengths where reported by the oracle.
 
 ## Other BS years
 

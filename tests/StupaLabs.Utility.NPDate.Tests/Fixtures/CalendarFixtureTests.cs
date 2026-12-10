@@ -27,4 +27,18 @@ public sealed class CalendarFixtureTests
             Assert.Equal(fixture.ad, bs.ToAdDate());
         }
     }
+
+    [Fact]
+    public void HamroPatro2090MonthStarts_MatchPublishedCalendar()
+    {
+        Assert.Equal(12, CalendarFixtures.HamroPatro2090MonthStarts.Length);
+        for (int month = 1; month <= 12; month++)
+        {
+            var bs = new NepaliDateTime(2090, month, 1);
+            Assert.Equal(CalendarFixtures.HamroPatro2090MonthStarts[month - 1], bs.ToAdDate());
+        }
+
+        Assert.Equal(365, new DateOnly(2034, 4, 15).DayNumber
+            - CalendarFixtures.HamroPatro2090MonthStarts[0].DayNumber);
+    }
 }
