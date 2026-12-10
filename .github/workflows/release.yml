@@ -10,12 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # Required for OIDC token
+      id-token: write # Required for NuGet Trusted Publishing (OIDC)
+
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout code
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
@@ -24,29 +28,42 @@ jobs:
         shell: bash
         run: |
           TAG=${GITHUB_REF#refs/tags/v}
-          PROJ=$(grep -oP '(?<=<Version>)[^<]+' StupaLabs.Utility.NPDate/StupaLabs.Utility.NPDate.csproj | head -1)
-          if [ "$TAG" != "$PROJ" ]; then
-            echo "::error::Tag v$TAG does not match csproj <Version>$PROJ</Version>"
+          # The .csproj is in the root directory based on your repo structure
+          PROJ="./StupaLabs.Utility.NPDate.csproj"
+          
+          if [ ! -f "$PROJ" ]; then
+            echo "::error::Could not find $PROJ in the root directory."
+            exit 1
+          fi
+          
+          # Extract version from csproj
+          PROJ_VERSION=$(grep -oP '(?<=<Version>)[^<]+' "$PROJ" | head -1)
+          
+          if [ "$TAG" != "$PROJ_VERSION" ]; then
+            echo "::error::Tag v$TAG does not match csproj <Version>$PROJ_VERSION</Version>"
             exit 1
           fi
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Restore & Build
-        run: |
-          dotnet restore
-          dotnet build -c Release --no-restore
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
 
       - name: Test
+        # Skips diagnostic tests to save CI time
         run: dotnet test -c Release --no-build --filter "Category!=Diagnostic"
 
       - name: Pack
-        run: dotnet pack -c Release --no-build -o ./nupkg
+        # Explicitly pack the root csproj to avoid packing test projects
+        run: dotnet pack ./StupaLabs.Utility.NPDate.csproj -c Release --no-build -o ./nupkg
 
       - name: NuGet login (OIDC → temp API key)
         uses: NuGet/login@v1
         id: login
         with:
-          user: ${{ secrets.NUGET_USER }}
+          user: ${{ secrets.NUGET_USER }} # Must be your nuget.org profile name
 
       - name: Push to NuGet
         shell: bash
