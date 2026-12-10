@@ -28,16 +28,25 @@ jobs:
         shell: bash
         run: |
           TAG=${GITHUB_REF#refs/tags/v}
-          # The .csproj is in the root directory based on your repo structure
-          PROJ="./StupaLabs.Utility.NPDate.csproj"
           
-          if [ ! -f "$PROJ" ]; then
-            echo "::error::Could not find $PROJ in the root directory."
+          # Automatically find the main project file (ignores test projects)
+          PROJ=$(find . -type f -name "*.csproj" | grep -v -E "Test|Tests|Verification" | head -1)
+          
+          if [ -z "$PROJ" ]; then
+            echo "::error::Could not find any main .csproj file in the repository."
+            find . -type f -name "*.csproj"
             exit 1
           fi
           
-          # Extract version from csproj
+          echo "Found project: $PROJ"
+          
+          # Extract version
           PROJ_VERSION=$(grep -oP '(?<=<Version>)[^<]+' "$PROJ" | head -1)
+          
+          if [ -z "$PROJ_VERSION" ]; then
+            echo "::error::Could not find <Version> in $PROJ"
+            exit 1
+          fi
           
           if [ "$TAG" != "$PROJ_VERSION" ]; then
             echo "::error::Tag v$TAG does not match csproj <Version>$PROJ_VERSION</Version>"
@@ -52,12 +61,11 @@ jobs:
         run: dotnet build -c Release --no-restore
 
       - name: Test
-        # Skips diagnostic tests to save CI time
         run: dotnet test -c Release --no-build --filter "Category!=Diagnostic"
 
       - name: Pack
-        # Explicitly pack the root csproj to avoid packing test projects
-        run: dotnet pack ./StupaLabs.Utility.NPDate.csproj -c Release --no-build -o ./nupkg
+        # Using the solution to pack all packable projects
+        run: dotnet pack -c Release --no-build -o ./nupkg
 
       - name: NuGet login (OIDC → temp API key)
         uses: NuGet/login@v1
