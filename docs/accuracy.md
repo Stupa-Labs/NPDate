@@ -11,7 +11,7 @@ These are algorithm-level estimates, not independent validation of every calenda
 
 ## BS 2000–2099 precalculated table
 
-`PrecalculatedMonthStarts` holds month boundaries for BS 2000–2099. These boundaries are generated from `NepDate` v2.0.7 `EnglishDate` values by `tools/GeneratePrecalcTable`, with BS 2091 Baishakh 1 overridden to Hamro Patro's 2034-04-15 anchor. The main `BsLookupTable` day-to-date table is regenerated from those boundaries. The table matches 1,199/1,200 NepDate month starts plus the independently sourced 2091 override; this package comparison is not proof against every official calendar.
+`PrecalculatedMonthStarts` holds month boundaries for BS 2000–2099. The boundaries are generated from `NepDate` v2.0.7 `EnglishDate` values by `tools/GeneratePrecalcTable`, with all BS 2090 month starts overridden to the Hamro Patro calendar and the BS 2091 Baishakh 1 rollover set to 2034-04-15. The main `BsLookupTable` day-to-date table is regenerated from those boundaries. The table matches 1,193/1,200 NepDate month starts; this package comparison is not proof against every official calendar.
 
 | BS year | Baishakh 1 (AD) | Verified against |
 |---:|---|---|
@@ -25,9 +25,9 @@ These are algorithm-level estimates, not independent validation of every calenda
 
 “Verified” here means only that these Baishakh 1 anchors match the cited Hamro Patro pages. It does not guarantee every month start in those years matches. The C# source arrays are emitted by `tools/StupaLabs.Utility.NPDate.CodeGen`; their modern-range values are seeded by `tools/GeneratePrecalcTable`. NepDate comparison covers every month start in the range, while independent almanac checks remain limited to the cited anchors and month starts.
 
-Additional cited Hamro Patro checks cover BS 2050 months 2 and 12; BS 2083 month 8; Baishakh 1 of BS 2087, 2088, 2090, and 2091; and all twelve month starts of BS 2090. The table matches 1,193/1,200 NepDate month starts. Six BS 2090 month starts and the 2091 Baishakh anchor intentionally use Hamro Patro instead. Sampled-year and deterministic day-level results are recorded in [`agent-docs/oracle-verification.md`](../agent-docs/oracle-verification.md); NepDate is an implementation oracle, not an official almanac.
+Additional cited Hamro Patro checks cover BS 2050 months 2 and 12; BS 2083 month 8; Baishakh 1 of BS 2087, 2088, 2090, and 2091; and all twelve month starts of BS 2090. Six BS 2090 month starts differ from NepDate. The seventh NepDate difference is the BS 2091 Baishakh 1 rollover. Sampled-year and deterministic day-level results are recorded in [`agent-docs/oracle-verification.md`](../agent-docs/oracle-verification.md); NepDate is an implementation oracle, not an official almanac.
 
-Hamro Patro month starts place BS 2087 at 367 days and BS 2090 at 365 days. NepDate v2.0.7 reports BS 2090 as 364 days and differs from Hamro Patro at six month starts during that year; NPDate uses Hamro Patro's twelve published starts for BS 2090. Its 2091 Baishakh start is also sourced from Hamro Patro. Other oracle-generated year boundaries are retained, including unusual lengths where reported by the oracle.
+Hamro Patro month starts place BS 2087 at 367 days and BS 2090 at 365 days. NepDate v2.0.7 reports BS 2090 as 364 days and differs from Hamro Patro at six month starts during that year; NPDate uses Hamro Patro's twelve published starts for BS 2090. Its 2091 Baishakh start is also sourced from Hamro Patro. At BS 2091 Jestha 1, Hamro Patro projects 2034-05-16 while NPDate and seven independent sources project 2034-05-15. Hamro Patro's 2091 Aashadh page lists 2034-06-16, versus NPDate's 2034-06-15, and its Baishakh 2092 page lists 2035-04-16, versus NPDate's 2035-04-14. BS 2091 and 2092 are future years without official NPNS calendars, so these remain source projection differences. Other oracle-generated year boundaries are retained, including unusual lengths where reported by the oracle.
 
 ## Other BS years
 

@@ -27,7 +27,7 @@ public sealed class NepaliAgeTests
         var age = NepaliAge.Between(birth, dayBefore);
         Assert.Equal(0, age.Years);
         Assert.Equal(11, age.Months);
-        Assert.Equal(NepaliDateTime.GetMonthLength(2079, 7) - 1, age.Days);
+        Assert.Equal(NepaliDateTime.DaysInMonth(2079, 7) - 1, age.Days);
     }
 
     [Fact]
@@ -44,8 +44,8 @@ public sealed class NepaliAgeTests
     [Fact]
     public void Age_FromLongMonthToShorterMonth_RemainsNonNegative()
     {
-        int longMonthDay = NepaliDateTime.GetMonthLength(2080, 2);
-        int shorterMonthDay = NepaliDateTime.GetMonthLength(2081, 2);
+        int longMonthDay = NepaliDateTime.DaysInMonth(2080, 2);
+        int shorterMonthDay = NepaliDateTime.DaysInMonth(2081, 2);
         var birth = new NepaliDateTime(2080, 2, longMonthDay);
         var target = new NepaliDateTime(2081, 2, shorterMonthDay);
 

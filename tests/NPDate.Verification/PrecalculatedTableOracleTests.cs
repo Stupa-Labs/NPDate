@@ -60,6 +60,30 @@ public sealed class PrecalculatedTableOracleTests
 
     [Fact]
     [Trait("Category", "Oracle")]
+    public void Post2091OracleBoundaries_ShowRolloverOnlyDifference()
+    {
+        var expected = new (int Year, int Month, DateOnly NpDate, DateOnly NepDate)[]
+        {
+            (2091, 1, new DateOnly(2034, 4, 15), new DateOnly(2034, 4, 14)),
+            (2091, 2, new DateOnly(2034, 5, 15), new DateOnly(2034, 5, 15)),
+            (2091, 3, new DateOnly(2034, 6, 15), new DateOnly(2034, 6, 15)),
+            (2091, 12, new DateOnly(2035, 3, 15), new DateOnly(2035, 3, 15)),
+            (2092, 1, new DateOnly(2035, 4, 14), new DateOnly(2035, 4, 14))
+        };
+
+        foreach (var boundary in expected)
+        {
+            DateOnly ours = DateOnly.FromDayNumber(BsLookupTable.ToAdDayNumber(
+                BsLookupTable.GetMonthStartDayNumber(boundary.Year, boundary.Month)));
+            DateOnly oracle = GetNepDateAdDate(boundary.Year, boundary.Month, 1);
+            _output.WriteLine($"BS {boundary.Year}-{boundary.Month:D2}-01: NPDate={ours:yyyy-MM-dd}, NepDate={oracle:yyyy-MM-dd}, match={ours == oracle}");
+            Assert.Equal(boundary.NpDate, ours);
+            Assert.Equal(boundary.NepDate, oracle);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Oracle")]
     public void SampleYears_DayLevel_MatchesNepDate207()
     {
         int[] years = [2000, 2010, 2020, 2030, 2040, 2050, 2060, 2070, 2080, 2090];

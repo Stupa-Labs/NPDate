@@ -12,7 +12,7 @@ public sealed class UsageScenarioTests
 
         Assert.InRange(firstOfMonth.DayOfWeek, DayOfWeek.Sunday, DayOfWeek.Saturday);
         var days = NepaliDateTime.GetDaysInMonth(today.Year, today.Month).ToList();
-        Assert.Equal(today.DaysInMonth, days.Count);
+        Assert.Equal(today.MonthLength, days.Count);
     }
 
     [Fact]

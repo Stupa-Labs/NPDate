@@ -106,11 +106,11 @@ public readonly struct NepaliDateTime
     public int Day { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => BsLookupTable.GetDay(_bsDayNumber); }
 
     /// <summary>Gets the number of days in the BS month represented by this instance.</summary>
-    public int DaysInMonth { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => BsLookupTable.GetMonthLength(Year, Month); }
+    public int MonthLength { [MethodImpl(MethodImplOptions.AggressiveInlining)] get => BsLookupTable.GetMonthLength(Year, Month); }
 
     /// <summary>Gets the last day of this BS month at midnight.</summary>
     public NepaliDateTime LastDayOfMonth
-        => new(_bsDayNumber - (Day - 1) + DaysInMonth - 1, 0);
+        => new(_bsDayNumber - (Day - 1) + MonthLength - 1, 0);
 
     /// <summary>Gets this date with the time-of-day set to midnight.</summary>
     public NepaliDateTime Date => new(_bsDayNumber, 0);
@@ -121,7 +121,7 @@ public readonly struct NepaliDateTime
     /// <returns>The number of days in the requested month.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The year or month is outside the supported range.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int GetMonthLength(int year, int month)
+    public static int DaysInMonth(int year, int month)
         => BsLookupTable.GetMonthLength(year, month);
 
     /// <summary>Determines whether the supplied BS year, month, and day form a supported date.</summary>

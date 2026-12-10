@@ -179,7 +179,14 @@ Tithi is calculated from astronomical positions at sunrise. See [docs/accuracy.m
 
 ## Validation status
 
-For BS 2000–2099, month starts are compared against `NepDate` v2.0.7 and published Hamro Patro dates. The table matches 1,193 of 1,200 NepDate boundaries. Six BS 2090 month starts and the BS 2091-01-01 boundary use Hamro Patro values. A deterministic 1% sample of day conversions is checked. Ten sample years were checked day by day; BS 2090 is checked against its Hamro Patro month starts.
+**BS 2000–2099 validation against calendar sources:**
+
+| Source | Month starts | Notes |
+|---|---:|---|
+| Hamro Patro | All 12 BS 2090 starts and selected anchors | Future-year projections differ from NPDate in BS 2091 and BS 2092; see source discrepancies below. |
+| `NepDate` v2.0.7 | 1,193 / 1,200 | Six boundaries in BS 2090 follow Hamro Patro; the seventh difference is the BS 2091-01-01 rollover caused by the 365-day BS 2090 override. |
+
+The BS 2090 month starts are pinned by the Hamro Patro fixture. A deterministic 1% sample and ten sample years are checked day by day. See [docs/accuracy.md](docs/accuracy.md) for method and convention notes.
 
 For BS 369–1999 and BS 2100–3069, the astronomical builder is marked `[Experimental]` pending resolution of the solar-position residual (C-5). Results in those ranges are best-effort and should not be relied on for critical scheduling.
 
@@ -193,6 +200,24 @@ Bikram Sambat contains a small number of astronomically anomalous years publishe
 These are not bugs in NPDate — they reproduce the published calendar. `GetYearLength` returns the actual value.
 
 **Note on `NepDate` compatibility:** `NepDate` v2.0.7 reports BS 2090 as 364 days and has different starts for six months in that year. NPDate uses the Hamro Patro 365-day calendar, which is authoritative for this release.
+
+The BS 2090 override is pinned by `tests/StupaLabs.Utility.NPDate.Tests/Fixtures/CalendarFixtureTests.cs::BS_2090_Override_Matches_Hamro_Patro`.
+
+## Source discrepancies for future years
+
+Bikram Sambat months are determined by the Nepal Panchanga Nirnayak Samiti (NPNS) and published year by year. For future years where NPNS has not yet published an official calendar, sources provide projections and those projections can differ.
+
+Hamro Patro's future-year projection has a known one-day offset beginning at Jestha 2091. The later month starts carry that offset, and its Baishakh 2092 projection differs by two days from NPDate:
+
+| Year-month | NPDate / NepDate | Hamro Patro |
+|---|---|---|
+| BS 2091 Jestha 1 | **15 May 2034** | 16 May 2034 |
+| BS 2091 Aashadh 1 | 15 June 2034 | 16 June 2034 |
+| BS 2092 Baishakh 1 | 14 April 2035 | 16 April 2035 |
+
+For Jestha 1, the sources agreeing with NPDate are `NepDate` v2.0.7, Drik Panchang, NepaliKit, nepalicalendar.org, nepalcal.com, psuraj.com.np, and bstoadconverter.com. NPDate keeps the consensus dates and does not copy Hamro Patro's later future-year boundaries. See `tests/StupaLabs.Utility.NPDate.Tests/SourceDiscrepancyTests.cs` and [the Hamro Patro 2091 Ashadh calendar](https://www.hamropatro.com/en/calendar/2091/3) and [2092 Baishakh calendar](https://hamropatrowebsite.hamropatro.com/en/calendar/2092/1?d=2092-1-6).
+
+If NPNS publishes an official BS 2091 calendar confirming Hamro Patro's projection, NPDate can be updated. Until then, the majority consensus is used.
 
 The modern date table is designed to reproduce its documented oracle and published-calendar anchors; this does not imply that every date is independently validated against an official almanac. See [docs/accuracy.md](docs/accuracy.md) and [agent-docs/oracle-verification.md](agent-docs/oracle-verification.md).
 

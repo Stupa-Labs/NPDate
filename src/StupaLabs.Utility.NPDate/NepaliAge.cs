@@ -64,7 +64,7 @@ public readonly struct NepaliAge : IEquatable<NepaliAge>
                 previousYear--;
             }
 
-            days += NepaliDateTime.GetMonthLength(previousYear, previousMonth);
+            days += NepaliDateTime.DaysInMonth(previousYear, previousMonth);
         }
 
         if (months < 0)

@@ -1,4 +1,5 @@
 using StupaLabs.Utility.NPDate;
+using StupaLabs.Utility.NPDate.Calendar;
 
 namespace StupaLabs.Utility.NPDate.Tests.Core;
 
@@ -10,20 +11,31 @@ public sealed class NepaliDateTimeCalendarApiTests
     [InlineData(2083, 8, 29)]
     [InlineData(2087, 12, 30)]
     public void DaysInMonth_ReturnsExpectedLength(int year, int month, int expected)
-        => Assert.Equal(expected, NepaliDateTime.GetMonthLength(year, month));
+        => Assert.Equal(expected, NepaliDateTime.DaysInMonth(year, month));
 
     [Fact]
     public void DaysInMonth_ThrowsForInvalidYearOrMonth()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => NepaliDateTime.GetMonthLength(2083, 13));
-        Assert.Throws<ArgumentOutOfRangeException>(() => NepaliDateTime.GetMonthLength(368, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => NepaliDateTime.DaysInMonth(2083, 13));
+        Assert.Throws<ArgumentOutOfRangeException>(() => NepaliDateTime.DaysInMonth(368, 1));
     }
 
     [Fact]
     public void InstanceDaysInMonth_ReturnsLength()
     {
         var date = new NepaliDateTime(2083, 2, 5);
-        Assert.Equal(31, date.DaysInMonth);
+        Assert.Equal(31, date.MonthLength);
+    }
+
+    [Fact]
+    public void DaysInMonth_Static_MatchesDateTimeConvention()
+        => Assert.Equal(BsLookupTable.GetMonthLength(2083, 2), NepaliDateTime.DaysInMonth(2083, 2));
+
+    [Fact]
+    public void MonthLength_Instance_MatchesStatic()
+    {
+        var date = new NepaliDateTime(2083, 2, 5);
+        Assert.Equal(date.MonthLength, NepaliDateTime.DaysInMonth(date.Year, date.Month));
     }
 
     [Fact]
