@@ -1,7 +1,9 @@
 <Solution>
   <Project Path="tests/StupaLabs.Utility.NPDate.Tests/StupaLabs.Utility.NPDate.Tests.csproj" />
+  <Project Path="tests/NPDate.Verification/NPDate.Verification.csproj" />
   <Project Path="benchmarks/StupaLabs.Utility.NPDate.Throughput/StupaLabs.Utility.NPDate.Throughput.csproj" Id="fba582a2-cf69-499a-bcdf-1ff0c5bbcef4" />
   <Project Path="src/StupaLabs.Utility.NPDate/StupaLabs.Utility.NPDate.csproj" />
   <Project Path="tools/StupaLabs.Utility.NPDate.CodeGen/NPDate.CodeGen.csproj" />
+  <Project Path="tools/GeneratePrecalcTable/GeneratePrecalcTable.csproj" />
   <Project Path="benchmarks/StupaLabs.Utility.NPDate.Benchmarks/StupaLabs.Utility.NPDate.Benchmarks.csproj" Id="ef6bb420-4634-4e84-8548-e9dd7f37127d" />
 </Solution>
