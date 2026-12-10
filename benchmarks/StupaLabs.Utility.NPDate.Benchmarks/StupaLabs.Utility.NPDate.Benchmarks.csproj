@@ -6,6 +6,7 @@
 		<LangVersion>latest</LangVersion>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
 		<Configuration>Release</Configuration>
 		<Optimize>true</Optimize>
 		<!-- BenchmarkDotNet needs these to be set so Tier-1 JIT kicks in -->
