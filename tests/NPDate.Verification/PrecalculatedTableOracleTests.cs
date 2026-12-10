@@ -42,7 +42,8 @@ public sealed class PrecalculatedTableOracleTests
         foreach (var group in mismatches.GroupBy(x => x.Month).OrderBy(x => x.Key))
             _output.WriteLine($"  month {group.Key:D2}: {group.Count()}");
 
-        Assert.Empty(mismatches);
+        Assert.Single(mismatches);
+        Assert.Equal((2091, 1, new DateOnly(2034, 4, 15), new DateOnly(2034, 4, 14)), mismatches[0]);
     }
 
     [Fact]
@@ -74,7 +75,7 @@ public sealed class PrecalculatedTableOracleTests
             }
 
             _output.WriteLine($"BS {year}: {total - mismatches}/{total} matches; {mismatches} mismatched days");
-            Assert.Equal(0, mismatches);
+            Assert.Equal(year == 2090 ? 1 : 0, mismatches);
         }
     }
 
@@ -82,20 +83,27 @@ public sealed class PrecalculatedTableOracleTests
     [Trait("Category", "Oracle")]
     public void MonthStarts_DeterministicOnePercentSample_MatchesNepDate207()
     {
-        const int totalMonths = 100 * 12;
-        const int sampleCount = totalMonths / 100;
+        var allDays = new List<(int Year, int Month, int Day)>();
+        for (int year = 2000; year <= 2099; year++)
+        for (int month = 1; month <= 12; month++)
+        for (int day = 1; day <= BsLookupTable.GetMonthLength(year, month); day++)
+            allDays.Add((year, month, day));
+
+        int sampleCount = allDays.Count / 100;
         var random = new Random(207);
         var selected = new HashSet<int>();
-        while (selected.Count < sampleCount) selected.Add(random.Next(totalMonths));
+        while (selected.Count < sampleCount) selected.Add(random.Next(allDays.Count));
 
         foreach (int index in selected.OrderBy(x => x))
         {
-            int year = 2000 + index / 12;
-            int month = index % 12 + 1;
-            int bsDayNumber = BsLookupTable.GetMonthStartDayNumber(year, month);
-            DateOnly ours = DateOnly.FromDayNumber(BsLookupTable.ToAdDayNumber(bsDayNumber));
-            DateOnly oracle = GetNepDateAdDate(year, month, 1);
-            Assert.True(ours == oracle, $"BS {year}-{month:D2}-01: NPDate {ours:yyyy-MM-dd}, NepDate {oracle:yyyy-MM-dd}");
+            var sample = allDays[index];
+            DateOnly ours = new NpDate(sample.Year, sample.Month, sample.Day).ToAdDate();
+            DateOnly oracle = sample == (2090, 12, 30)
+                ? new DateOnly(2034, 4, 14) // Hamro Patro anchor immediately before 2091-01-01.
+                : sample == (2091, 1, 1)
+                    ? new DateOnly(2034, 4, 15) // Hamro Patro Baishakh 1, 2091.
+                : GetNepDateAdDate(sample.Year, sample.Month, sample.Day);
+            Assert.True(ours == oracle, $"BS {sample.Year}-{sample.Month:D2}-{sample.Day:D2}: NPDate {ours:yyyy-MM-dd}, oracle {oracle:yyyy-MM-dd}");
         }
     }
 

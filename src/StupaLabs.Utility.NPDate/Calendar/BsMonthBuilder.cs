@@ -76,10 +76,11 @@ public static class BsMonthBuilder
         ValidateYear(bsYear);
         var starts = ComputeMonthStarts(bsYear);
         int total = starts[12].DayNumber - starts[0].DayNumber;
-        if (total != 365 && total != 366)
+        if (total < 355 || total > 375)
             throw new InvalidOperationException(
-                $"BS {bsYear} computed {total} days — expected 365 or 366. " +
-                "This indicates an unhandled Kshaya/Adhika edge case.");
+                $"BS {bsYear} computed {total} days — outside [355, 375]. " +
+                "This indicates a data error, not a calendar anomaly. " +
+                "Check the astronomical builder and precalculated table.");
         return total;
     }
 

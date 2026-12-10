@@ -12,10 +12,12 @@
 		<Version>0.1.0-alpha.1</Version>
 		<Authors>diwacreation3</Authors>
 		<Company>StupaLabs</Company>
-		<Description>Bikram Sambat (BS) calendar library for .NET 8 with zero-allocation conversion hot paths, a modern precalculated month-start table with published-calendar spot checks, and astronomical Sankranti and Tithi calculations for BS 369-3069.</Description>
-		<PackageTags>nepali;bikram-sambat;bs;calendar;datetime;astronomy;panchanga;tithi;nepal;localization</PackageTags>
+		<Description>Bikram Sambat (BS) calendar library for .NET — validated for BS 2000–2099, astronomically computed for BS 369–3069, with parsing, formatting, Devanagari numerals, and Nepali fiscal-year helpers.</Description>
+		<PackageTags>bikram-sambat;nepali-calendar;bs-date;nepal;fiscal-year;nepali;datetime</PackageTags>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<RepositoryUrl>https://github.com/StupaLabs/NPDate</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

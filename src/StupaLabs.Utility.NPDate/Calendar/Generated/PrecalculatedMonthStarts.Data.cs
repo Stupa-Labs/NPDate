@@ -1194,7 +1194,7 @@ internal static partial class PrecalculatedMonthStarts
         742581,
         742611,
         // BS 2091
-        742641,
+        742642,
         742672,
         742703,
         742735,

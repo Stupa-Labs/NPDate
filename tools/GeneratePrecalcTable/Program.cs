@@ -22,6 +22,11 @@ for (int month = 1; month <= 12; month++)
     }
 }
 
+// Hamro Patro explicitly places Baishakh 1, 2091 on 2034-04-15.
+// NepDate v2.0.7 places it one day earlier; this external anchor gives BS 2090
+// its published 365-day span instead of the oracle's 364-day span.
+boundaries[(2091 - minYear) * 12] = new DateOnly(2034, 4, 15).DayNumber;
+
 boundaries[^1] = DateOnly.FromDateTime(new NepaliDate(maxYear + 1, 1, 1).EnglishDate.Date).DayNumber;
 
 var lines = new StringBuilder(boundaries.Length * 8);
