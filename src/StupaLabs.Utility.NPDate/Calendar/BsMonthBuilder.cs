@@ -3,6 +3,13 @@ using StupaLabs.Utility.NPDate.Astronomy;
 
 namespace StupaLabs.Utility.NPDate.Calendar;
 
+/// <summary>Builds BS month boundaries from astronomical Sankranti calculations.</summary>
+/// <remarks>
+/// The astronomical builder is under investigation for the time-varying solar residual tracked as C-5.
+/// For BS 2000–2099, the runtime lookup uses month boundaries validated against NepDate v2.0.7.
+/// Results outside that range are best-effort until the astronomy is independently validated.
+/// </remarks>
+[System.Diagnostics.CodeAnalysis.Experimental("NPDATE_C5")]
 public static class BsMonthBuilder
 {
     public const int MinBsYear = 369;

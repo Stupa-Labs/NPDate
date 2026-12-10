@@ -28,12 +28,28 @@ public sealed class BsMonthBuilderTests
     }
 
     [Fact]
-    public void ModernYearLengths_Are365Or366Days()
+    public void ModernYearLengths_MatchOracleBoundaries()
     {
         for (int year = 2000; year <= 2099; year++)
         {
-            int days = BsMonthBuilder.GetYearLength(year);
-            Assert.True(days is 365 or 366, $"BS {year} has {days} days.");
+            var starts = BsMonthBuilder.ComputeMonthStarts(year);
+            int days = starts[12].DayNumber - starts[0].DayNumber;
+
+            if (year == 2087)
+            {
+                Assert.Equal(367, days); // NepDate 2.0.7 oracle boundaries.
+                Assert.Throws<InvalidOperationException>(() => BsMonthBuilder.GetYearLength(year));
+            }
+            else if (year == 2090)
+            {
+                Assert.Equal(364, days); // NepDate 2.0.7 oracle boundaries.
+                Assert.Throws<InvalidOperationException>(() => BsMonthBuilder.GetYearLength(year));
+            }
+            else
+            {
+                Assert.True(days is 365 or 366, $"BS {year} has {days} days.");
+                Assert.Equal(days, BsMonthBuilder.GetYearLength(year));
+            }
         }
     }
 
