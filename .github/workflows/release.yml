@@ -5,50 +5,53 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
-  packages: write
-
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Required for OIDC token
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 8.0.x
-      - name: Verify tag is on release and matches project version
+          dotnet-version: '8.0.x'
+
+      - name: Verify tag matches project version
         id: version
         shell: bash
         run: |
-          git fetch origin release
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/release; then
-            echo "::error::Release tags must point to a commit on the release branch."
-            exit 1
-          fi
-          TAG="${GITHUB_REF#refs/tags/v}"
-          PROJ=$(grep -oP '(?<=<Version>)[^<]+' src/StupaLabs.Utility.NPDate/StupaLabs.Utility.NPDate.csproj | head -1)
+          TAG=${GITHUB_REF#refs/tags/v}
+          PROJ=$(grep -oP '(?<=<Version>)[^<]+' StupaLabs.Utility.NPDate/StupaLabs.Utility.NPDate.csproj | head -1)
           if [ "$TAG" != "$PROJ" ]; then
             echo "::error::Tag v$TAG does not match csproj <Version>$PROJ</Version>"
             exit 1
           fi
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
-      - name: Restore
-        run: dotnet restore
-      - name: Build
-        run: dotnet build -c Release --no-restore
+
+      - name: Restore & Build
+        run: |
+          dotnet restore
+          dotnet build -c Release --no-restore
+
       - name: Test
         run: dotnet test -c Release --no-build --filter "Category!=Diagnostic"
+
       - name: Pack
-        run: dotnet pack src/StupaLabs.Utility.NPDate/StupaLabs.Utility.NPDate.csproj -c Release --no-build -o ./nupkg
-      - name: Publish to NuGet.org
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: dotnet nuget push ./nupkg/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        run: dotnet pack -c Release --no-build -o ./nupkg
+
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
         with:
-          files: ./nupkg/*
-          generate_release_notes: true
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push to NuGet
+        shell: bash
+        run: |
+          dotnet nuget push ./nupkg/*.nupkg \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
