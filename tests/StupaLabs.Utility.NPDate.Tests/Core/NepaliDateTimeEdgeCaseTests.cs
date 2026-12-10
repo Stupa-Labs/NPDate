@@ -10,11 +10,17 @@ public sealed class NepaliDateTimeEdgeCaseTests
 {
     [Fact]
     public void MinValue_RoundTripsThroughDateTime()
-        => Assert.Equal(NepaliDateTime.MinValue, NepaliDateTime.FromDateTime(NepaliDateTime.MinValue.ToDateTime()));
+    {
+        Assert.Equal(NepaliDateTime.MinValue, NepaliDateTime.FromAdDate(NepaliDateTime.MinValue.ToAdDate()));
+        Assert.Equal(NepaliDateTime.MinValue, NepaliDateTime.FromDateTime(NepaliDateTime.MinValue.ToDateTime()));
+    }
 
     [Fact]
     public void MaxValue_RoundTripsThroughDateTime()
-        => Assert.Equal(NepaliDateTime.MaxValue, NepaliDateTime.FromDateTime(NepaliDateTime.MaxValue.ToDateTime()));
+    {
+        Assert.Equal(NepaliDateTime.MaxValue.ToAdDate(), NepaliDateTime.FromAdDate(NepaliDateTime.MaxValue.ToAdDate()).ToAdDate());
+        Assert.Equal(NepaliDateTime.MaxValue, NepaliDateTime.FromDateTime(NepaliDateTime.MaxValue.ToDateTime()));
+    }
 
     [Fact]
     public void MinValue_AddTicksNegativeOne_Throws()
@@ -38,6 +44,15 @@ public sealed class NepaliDateTimeEdgeCaseTests
         var value = new NepaliDateTime(2083, 1, 1, 23, 59, 59, 999)
             .AddTicks(TimeSpan.TicksPerMillisecond);
         Assert.Equal(new NepaliDateTime(2083, 1, 2), value);
+    }
+
+    [Fact]
+    public void AddTicks_OneTickAfterLastMillisecond_RemainsOnDate()
+    {
+        var input = new NepaliDateTime(2083, 1, 1, 23, 59, 59, 999);
+        var value = input.AddTicks(1);
+        Assert.Equal(input.Day, value.Day);
+        Assert.Equal(input.TimeOfDay.Ticks + 1, value.TimeOfDay.Ticks);
     }
 
     [Fact]
