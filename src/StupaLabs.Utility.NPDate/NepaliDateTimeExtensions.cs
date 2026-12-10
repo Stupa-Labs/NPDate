@@ -22,26 +22,7 @@ public static class NepaliDateTimeExtensions
     public static DateTime ToADDateTime(this NepaliDateTime bs) => bs.ToDateTime();
 
     /// <summary>Gets the fiscal year containing this BS date.</summary>
-    public static NepaliFiscalYear GetFiscalYear(this NepaliDateTime bs)
-        => new(NepaliFiscalYear.GetFiscalYearNumber(bs));
-
-    /// <summary>Gets the start of the fiscal year containing this date.</summary>
-    public static NepaliDateTime GetFiscalYearStart(this NepaliDateTime date)
-        => NepaliFiscalYear.FiscalYearStart(NepaliFiscalYear.GetFiscalYearNumber(date));
-
-    /// <summary>Gets the end of the fiscal year containing this date.</summary>
-    public static NepaliDateTime GetFiscalYearEnd(this NepaliDateTime date)
-        => NepaliFiscalYear.FiscalYearEnd(NepaliFiscalYear.GetFiscalYearNumber(date));
-
-    /// <summary>Returns true when this date is Shrawan 1.</summary>
-    public static bool IsFiscalYearStart(this NepaliDateTime date)
-        => NepaliFiscalYear.IsFiscalYearStart(date);
-
-    /// <summary>Returns true when this date is the final day of Ashadh.</summary>
-    public static bool IsFiscalYearEnd(this NepaliDateTime date)
-        => date.Month == 3 && date.Day == Calendar.BsLookupTable.GetMonthLength(date.Year, 3);
-
-    /// <summary>Returns true when this date is the last day of Ashadh.</summary>
-    public static bool IsLastDayOfAshadh(this NepaliDateTime date)
-        => IsFiscalYearEnd(date);
+    /// <summary>Gets the fiscal-year starting BS year containing this date.</summary>
+    public static int GetFiscalYear(this NepaliDateTime bs)
+        => NepaliFiscalYear.GetFiscalYear(bs);
 }

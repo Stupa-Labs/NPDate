@@ -112,6 +112,26 @@ public readonly struct NepaliDateTime
 
     public TimeSpan TimeOfDay => new(_timeTicks);
 
+    /// <summary>Gets Shrawan 1 of the fiscal year containing this date.</summary>
+    public NepaliDateTime GetFiscalYearStart()
+        => NepaliFiscalYear.FiscalYearStart(NepaliFiscalYear.GetFiscalYear(this));
+
+    /// <summary>Gets the final day of Ashadh in the fiscal year containing this date.</summary>
+    public NepaliDateTime GetFiscalYearEnd()
+        => NepaliFiscalYear.FiscalYearEnd(NepaliFiscalYear.GetFiscalYear(this));
+
+    /// <summary>Returns whether this date is Shrawan 1.</summary>
+    public bool IsFiscalYearStart()
+        => NepaliFiscalYear.IsFiscalYearStart(this);
+
+    /// <summary>Returns whether this date is the final day of Ashadh.</summary>
+    public bool IsFiscalYearEnd()
+        => NepaliFiscalYear.IsFiscalYearEnd(this);
+
+    /// <summary>Gets the fiscal quarter containing this date.</summary>
+    public int GetFiscalQuarter()
+        => NepaliFiscalYear.GetFiscalQuarter(this);
+
     /// <summary>
     /// Tithi (1–30) at sunrise on this BS date, per the Panchanga rule.
     /// 15 = Purnima, 30 = Amavasya.

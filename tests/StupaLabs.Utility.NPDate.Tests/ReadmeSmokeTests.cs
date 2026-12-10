@@ -59,13 +59,13 @@ public class ReadmeSmokeTests
     public void FiscalYear_Examples()
     {
         var bs = new NepaliDateTime(2083, 8, 9);
-        var fiscalYear = bs.GetFiscalYear();
-        Assert.Equal("FY 2083/84", fiscalYear.ToString());
-        Assert.Equal(new NepaliDateTime(2083, 4, 1), fiscalYear.Start);
-        Assert.Equal(2084, fiscalYear.End.Year);
-        Assert.Equal(3, fiscalYear.End.Month);
-        Assert.Equal(new NepaliDateTime(2084, 4, 1), fiscalYear.End.AddDays(1));
-        Assert.True(fiscalYear.Contains(bs));
+        int fiscalYear = bs.GetFiscalYear();
+        Assert.Equal(2083, fiscalYear);
+        Assert.Equal(new NepaliDateTime(2083, 4, 1), NepaliFiscalYear.FiscalYearStart(fiscalYear));
+        Assert.Equal(2084, bs.GetFiscalYearEnd().Year);
+        Assert.Equal(3, bs.GetFiscalYearEnd().Month);
+        Assert.Equal(new NepaliDateTime(2084, 4, 1), bs.GetFiscalYearEnd().AddDays(1));
+        Assert.True(bs >= bs.GetFiscalYearStart() && bs <= bs.GetFiscalYearEnd());
     }
 
     [Fact]
