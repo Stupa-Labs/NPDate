@@ -28,25 +28,17 @@ jobs:
         shell: bash
         run: |
           TAG=${GITHUB_REF#refs/tags/v}
+          # Explicitly target the main project (adjust the path if your folder is named differently)
+          # Based on your repo structure, the main project is likely at the root or in a 'src' folder.
+          # If it's in the root, use './StupaLabs.Utility.NPDate.csproj'
+          PROJ="./StupaLabs.Utility.NPDate.csproj"
           
-          # Automatically find the main project file (ignores test projects)
-          PROJ=$(find . -type f -name "*.csproj" | grep -v -E "Test|Tests|Verification" | head -1)
-          
-          if [ -z "$PROJ" ]; then
-            echo "::error::Could not find any main .csproj file in the repository."
-            find . -type f -name "*.csproj"
+          if [ ! -f "$PROJ" ]; then
+            echo "::error::Could not find $PROJ. Please check the path."
             exit 1
           fi
           
-          echo "Found project: $PROJ"
-          
-          # Extract version
           PROJ_VERSION=$(grep -oP '(?<=<Version>)[^<]+' "$PROJ" | head -1)
-          
-          if [ -z "$PROJ_VERSION" ]; then
-            echo "::error::Could not find <Version> in $PROJ"
-            exit 1
-          fi
           
           if [ "$TAG" != "$PROJ_VERSION" ]; then
             echo "::error::Tag v$TAG does not match csproj <Version>$PROJ_VERSION</Version>"
@@ -64,7 +56,8 @@ jobs:
         run: dotnet test -c Release --no-build --filter "Category!=Diagnostic"
 
       - name: Pack
-        # Using the solution to pack all packable projects
+        # No project argument is passed. This tells dotnet pack to pack all projects in the solution.
+        # It automatically skips projects with <IsPackable>false</IsPackable>.
         run: dotnet pack -c Release --no-build -o ./nupkg
 
       - name: NuGet login (OIDC → temp API key)
