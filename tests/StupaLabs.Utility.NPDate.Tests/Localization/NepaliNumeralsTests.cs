@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Localization;
 
+[Trait("Category", "Localization")]
 public class NepaliNumeralsTests
 {
     [Theory]

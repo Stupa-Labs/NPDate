@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Astronomy;
 
+[Trait("Category", "Astronomy")]
 public class TithiCalculatorTests
 {
     // ─────────────────────────────────────────────────────────────

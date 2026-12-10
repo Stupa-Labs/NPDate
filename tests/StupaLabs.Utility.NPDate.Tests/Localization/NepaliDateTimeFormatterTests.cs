@@ -4,6 +4,7 @@ using StupaLabs.Utility.NPDate.Localization;
 
 namespace StupaLabs.Utility.NPDate.Tests.Localization;
 
+[Trait("Category", "Localization")]
 public class NepaliDateTimeFormatterTests
 {
     private static readonly NepaliDateTime Dt = new(2082, 1, 1, 9, 5, 3);

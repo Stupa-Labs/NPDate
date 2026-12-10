@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Calendar;
 
+[Trait("Category", "Core")]
 public class BsLookupTableTests
 {
     // ─────────────────────────────────────────────────────────────
@@ -89,16 +90,6 @@ public class BsLookupTableTests
                 Assert.Equal(start.DayNumber, BsLookupTable.ToAdDayNumber(bsDayNumber));
             }
         }
-    }
-
-    // External anchor rows are maintained in PrecalculatedMonthStartsTests.
-    [Theory]
-    [InlineData(2000, 1, 1943, 4, 14)] // Source: https://www.hamropatro.com/en/calendar/2000/1
-    public void ToAdDayNumber_MatchesHamroPatroAnchor(int bsYear, int bsMonth, int adYear, int adMonth, int adDay)
-    {
-        var expected = new DateOnly(adYear, adMonth, adDay).DayNumber;
-        int bsDayNumber = BsLookupTable.GetMonthStartDayNumber(bsYear, bsMonth);
-        Assert.Equal(expected, BsLookupTable.ToAdDayNumber(bsDayNumber));
     }
 
     // ─────────────────────────────────────────────────────────────

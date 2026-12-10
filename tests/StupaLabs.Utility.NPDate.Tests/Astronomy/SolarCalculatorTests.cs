@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Astronomy;
 
+[Trait("Category", "Astronomy")]
 public class SolarCalculatorTests
 {
     // Meeus Example 25.a / 25.b — 1992 October 13.0 TD

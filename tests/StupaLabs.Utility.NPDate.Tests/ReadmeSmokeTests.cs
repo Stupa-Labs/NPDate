@@ -7,6 +7,7 @@ namespace StupaLabs.Utility.NPDate.Tests;
 /// <summary>
 /// Exercises the executable C# examples in README.md so they stay aligned with the public API.
 /// </summary>
+[Trait("Category", "Smoke")]
 public class ReadmeSmokeTests
 {
     [Fact]

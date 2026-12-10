@@ -4,6 +4,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Calendar;
 
+[Trait("Category", "TimeZone")]
 public class NepalTimeTests
 {
     [Fact]

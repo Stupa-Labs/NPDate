@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Astronomy;
 
+[Trait("Category", "Astronomy")]
 public class JulianDayTests
 {
     private const double Tol = 1e-6;

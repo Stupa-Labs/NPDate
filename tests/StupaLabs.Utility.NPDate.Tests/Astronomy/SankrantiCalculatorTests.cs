@@ -4,6 +4,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Astronomy;
 
+[Trait("Category", "Astronomy")]
 public class SankrantiCalculatorTests
 {
     private static void AssertNear(double expected, double actual, double tol, string? label = null)

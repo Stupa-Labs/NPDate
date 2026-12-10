@@ -3,6 +3,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Astronomy;
 
+[Trait("Category", "Astronomy")]
 public class LunarCalculatorTests
 {
     // Meeus Example 47.a — 1992 April 12.0 TD → JD = 2448724.5

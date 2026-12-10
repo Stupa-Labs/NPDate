@@ -2,6 +2,7 @@ using StupaLabs.Utility.NPDate.Calendar;
 
 namespace StupaLabs.Utility.NPDate.Tests.Calendar;
 
+[Trait("Category", "Astronomy")]
 public sealed class BsMonthBuilderTests
 {
     [Fact]

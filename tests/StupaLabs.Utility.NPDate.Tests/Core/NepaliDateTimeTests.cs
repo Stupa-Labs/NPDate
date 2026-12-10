@@ -4,6 +4,7 @@ using Xunit;
 
 namespace StupaLabs.Utility.NPDate.Tests.Core;
 
+[Trait("Category", "Core")]
 public class NepaliDateTimeTests
 {
     // ─────────────────────────────────────────────────────────────
@@ -69,26 +70,6 @@ public class NepaliDateTimeTests
     // ─────────────────────────────────────────────────────────────
     //  AD ↔ BS conversion
     // ─────────────────────────────────────────────────────────────
-    [Theory]
-    [InlineData(2000, 1, 1, 1943, 4, 14)] // Source: https://www.hamropatro.com/en/calendar/2000/1
-    public void FromBsDate_ToAdDate_HamroPatroVerified(
-        int bsY, int bsM, int bsD, int adY, int adM, int adD)
-    {
-        var bs = new NepaliDateTime(bsY, bsM, bsD);
-        Assert.Equal(new DateOnly(adY, adM, adD), bs.ToAdDate());
-    }
-
-    [Theory]
-    [InlineData(1943, 4, 14, 2000, 1, 1)] // Source: https://www.hamropatro.com/en/calendar/2000/1
-    public void FromAdDate_ToBsDate_HamroPatroVerified(
-        int adY, int adM, int adD, int bsY, int bsM, int bsD)
-    {
-        var dt = NepaliDateTime.FromAdDate(new DateOnly(adY, adM, adD));
-        Assert.Equal(bsY, dt.Year);
-        Assert.Equal(bsM, dt.Month);
-        Assert.Equal(bsD, dt.Day);
-    }
-
     // ─────────────────────────────────────────────────────────────
     //  Round trips across 200 random days
     // ─────────────────────────────────────────────────────────────

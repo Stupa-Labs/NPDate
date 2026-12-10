@@ -3,6 +3,7 @@ using StupaLabs.Utility.NPDate;
 
 namespace StupaLabs.Utility.NPDate.Tests.Core;
 
+[Trait("Category", "Parsing")]
 public class NepaliDateTimeParsingTests
 {
     [Fact]

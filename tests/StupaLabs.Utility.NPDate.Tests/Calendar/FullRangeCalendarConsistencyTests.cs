@@ -4,6 +4,7 @@ using StupaLabs.Utility.NPDate.Calendar;
 namespace StupaLabs.Utility.NPDate.Tests.Calendar;
 
 [Collection("FullRangeCalendar")]
+[Trait("Category", "Regression")]
 public class FullRangeCalendarConsistencyTests
 {
     [Fact]

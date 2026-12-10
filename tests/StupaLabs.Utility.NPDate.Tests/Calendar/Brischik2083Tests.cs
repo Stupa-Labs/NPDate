@@ -3,6 +3,7 @@ using StupaLabs.Utility.NPDate.Calendar;
 
 namespace StupaLabs.Utility.NPDate.Tests.Calendar;
 
+[Trait("Category", "Fixture")]
 public class Brischik2083Tests
 {
     // Brischik Sankranti 2083 (Sun enters sidereal Scorpio, 210°):
