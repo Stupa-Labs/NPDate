@@ -28,22 +28,35 @@ jobs:
         shell: bash
         run: |
           TAG=${GITHUB_REF#refs/tags/v}
-          # Explicitly target the main project (adjust the path if your folder is named differently)
-          # Based on your repo structure, the main project is likely at the root or in a 'src' folder.
-          # If it's in the root, use './StupaLabs.Utility.NPDate.csproj'
-          PROJ="./StupaLabs.Utility.NPDate.csproj"
-          
-          if [ ! -f "$PROJ" ]; then
-            echo "::error::Could not find $PROJ. Please check the path."
+          SOLUTION_PROJECTS=$(dotnet sln list | tail -n +3)
+          PACKABLE_LIBRARIES=()
+
+          while IFS= read -r PROJECT; do
+            [ -z "$PROJECT" ] && continue
+
+            IS_PACKABLE=$(dotnet msbuild "$PROJECT" -nologo -getProperty:IsPackable)
+            OUTPUT_TYPE=$(dotnet msbuild "$PROJECT" -nologo -getProperty:OutputType)
+
+            if [ "${IS_PACKABLE,,}" = "true" ] && [ "${OUTPUT_TYPE,,}" = "library" ]; then
+              PACKABLE_LIBRARIES+=("$PROJECT")
+            fi
+          done <<< "$SOLUTION_PROJECTS"
+
+          if [ "${#PACKABLE_LIBRARIES[@]}" -ne 1 ]; then
+            printf '::error::Expected exactly one packable library project, found %s.\n' "${#PACKABLE_LIBRARIES[@]}"
+            printf '%s\n' "${PACKABLE_LIBRARIES[@]}"
             exit 1
           fi
-          
-          PROJ_VERSION=$(grep -oP '(?<=<Version>)[^<]+' "$PROJ" | head -1)
-          
+
+          PROJ=${PACKABLE_LIBRARIES[0]}
+          PROJ_VERSION=$(dotnet msbuild "$PROJ" -nologo -getProperty:Version)
+
           if [ "$TAG" != "$PROJ_VERSION" ]; then
             echo "::error::Tag v$TAG does not match csproj <Version>$PROJ_VERSION</Version>"
             exit 1
           fi
+
+          echo "project=$PROJ" >> "$GITHUB_OUTPUT"
           echo "version=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Restore dependencies
@@ -56,9 +69,9 @@ jobs:
         run: dotnet test -c Release --no-build --filter "Category!=Diagnostic"
 
       - name: Pack
-        # No project argument is passed. This tells dotnet pack to pack all projects in the solution.
-        # It automatically skips projects with <IsPackable>false</IsPackable>.
-        run: dotnet pack -c Release --no-build -o ./nupkg
+        env:
+          PROJECT_PATH: ${{ steps.version.outputs.project }}
+        run: dotnet pack "$PROJECT_PATH" -c Release --no-build -o ./nupkg
 
       - name: NuGet login (OIDC → temp API key)
         uses: NuGet/login@v1
